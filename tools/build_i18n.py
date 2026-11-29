@@ -13,7 +13,7 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / "site" / "i18n.js"
 EN = {
  "tagline": "Badminton racket prices across stores, checked for you.",
  "free": "Free plan", "preview": "Premium preview", "previewSw": "Preview premium", "upgradeBtn": "Upgrade to Premium",
- "watchlist": "Your watchlist", "limitFree": "Free plan watches 1 racket. Upgrade to watch up to {n}.", "alertsOnFree": "Daily email alert", "alertsSignIn": "Sign in to get email alerts", "limitFull": "Your watchlist is full ({n} items). Remove one to add another.", "slots": "{n} of {m} slots", "watching": "{n} watching",
+ "watchlist": "Your watchlist", "spamNote": "The first alert may land in spam. If it does, open it and tap Not spam.", "limitFree": "Free plan watches 1 racket. Upgrade to watch up to {n}.", "alertsOnFree": "Daily email alert", "alertsSignIn": "Sign in to get email alerts", "limitFull": "Your watchlist is full ({n} items). Remove one to add another.", "slots": "{n} of {m} slots", "watching": "{n} watching",
  "subFree": "Watch 1 racket free. Sign in for a daily email alert.", "subPrem": "Prices checked every hour. Alerts are on.",
  "openSlot": "Open slot. Tap Watch on any racket to add it here.", "emptyPrem": "Nothing here yet. Tap Watch on a racket, or drag it here.",
  "premium": "Premium", "p1": "Watch up to 25 items, rackets and more", "p2": "Price-drop emails (free gets one a day)", "p3": "Alerts checked every hour", "p4": "Full price history for every racket", "p5": "More stores, and add your own",

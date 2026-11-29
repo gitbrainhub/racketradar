@@ -367,7 +367,7 @@
       extra = histPart + '<div class="alert-row"><label for="t-' + esc(it.id) + '">' + esc(t('alertBelow')) + '</label>' +
         '<span class="money-in">' + (cur() === 'CAD' ? 'C$' : '$') + '<input id="t-' + esc(it.id) + '" class="target-input" data-id="' + esc(it.id) + '" type="number" inputmode="decimal" min="0" step="1" value="' + targets[it.id] + '"></span>' +
         '<span class="chip" id="hit-' + esc(it.id) + '"' + ((cur() === 'CAD' ? b.now / FX : b.now) <= targets[it.id] ? '' : ' hidden') + '>' + esc(t('hit')) + '</span>' +
-        '<span class="at">' + esc(signedIn() ? t(premium ? 'alertsOn' : 'alertsOnFree') : t('alertsSignIn')) + '</span></div>';
+        '<span class="at">' + esc(signedIn() ? t(premium ? 'alertsOn' : 'alertsOnFree') : t('alertsSignIn')) + '</span></div>' + (signedIn() ? '<p class="spark-cap">' + esc(t('spamNote')) + '</p>' : '');
     } else extra = histPart;
     return '<li class="wcard"><div class="wtop"><div>' + (it.image ? '<img class="wthumb" src="' + esc(imgUrl(it.image, 120)) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<div><span class="brand">' + esc(brandName(it.brand)) + '</span><h3>' + esc(localName(it)) + '</h3></div></div>' +
       '<button class="link-btn" type="button" data-action="remove" data-id="' + esc(it.id) + '" aria-label="' + esc(t('remove') + ' ' + localName(it)) + '">' + esc(t('remove')) + '</button></div>' +
