@@ -23,12 +23,13 @@
   /* ---- profile / plan ---- */
   function applyProfile(p, keepLocal) {
     profile = p; var paid = !!(p && p.plan === 'premium'); RR.paid = paid; loaded = true;
-    if (paid && p) {
+    RR.setPremium(paid);
+    if (p) {
       var server = Array.isArray(p.watch) ? p.watch : [], local = RR.getWatch();
       if (!server.length && local.length && keepLocal !== false) pushWatch(local); else RR.setWatch(server);
       if (p.alerts && p.alerts.targets) RR.setTargets(p.alerts.targets);
     }
-    RR.setPremium(paid); bump();
+    bump();
   }
   function loadProfile(then) {
     if (!user) return;
@@ -41,7 +42,7 @@
   sb.auth.onAuthStateChange(function (ev, s) {
     if (ev === 'PASSWORD_RECOVERY') { mode = 'reset'; RR.openSettings('account'); }
     setTimeout(function () {                                                                      // never call the database inside this callback directly
-      session = s; user = s ? s.user : null;
+      session = s; user = s ? s.user : null; window.RR_USER = user; if (RR.rerender) RR.rerender();
       if (user) loadProfile(function () { if (/[?&]upgraded=1/.test(location.search)) afterCheckout(); });
       else if (loaded || ev === 'SIGNED_OUT') { profile = null; RR.paid = false; RR.setPremium(false); loaded = true; bump(); }
       else { loaded = true; bump(); }
@@ -64,7 +65,7 @@
 
   /* ---- watchlist and alert prices follow the account ---- */
   function pushWatch(list) {
-    if (!user || !RR.paid) return;
+    if (!user) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
       sb.from('profiles').update({ watch: list, alerts: { targets: RR.getTargets() } }).eq('id', user.id).then(function () {});
@@ -99,7 +100,7 @@
     }
     if (user) {
       return '<div class="ac">' + planRow('sm-plan') + '<div class="sm-row"><span>Signed in as</span><strong>' + esc(user.email || '') + '</strong></div>' + m() +
-        (RR.paid ? '<label class="sm-row" style="cursor:pointer"><span>Email me when a watched racket hits my price</span><input type="checkbox" data-ac="toggle-email"' + (profile && profile.email_alerts === false ? '' : ' checked') + '></label>' : '') +
+        '<label class="sm-row" style="cursor:pointer"><span>Email me when a watched racket hits my price</span><input type="checkbox" data-ac="toggle-email"' + (profile && profile.email_alerts === false ? '' : ' checked') + '></label>' +
         '<div class="row">' + (RR.paid ? '' : '<button type="button" class="btn" data-ac="upgrade"' + (busy ? ' disabled' : '') + '>' + esc(RR.t('upgradeBtn')) + '</button>') +
         '<button type="button" class="btn ghost" data-ac="out">Sign out</button></div></div>';
     }
@@ -164,10 +165,10 @@
       (user && msg ? '<div style="max-width:640px;margin:0 auto 16px"><p class="msg' + (msgOk ? ' ok' : '') + '" role="status">' + esc(msg) + '</p></div>' : '') +
       '<div class="pg-plans">' +
         '<div class="pg-card"><div><h2>Free</h2></div><div class="pg-price">$0<small> forever</small></div><ul class="pg-list">' +
-          pgFeat(true, 'Compare prices across all stores') + pgFeat(true, 'Prices refreshed every 3 days') + pgFeat(true, 'Totals with shipping, tax and tariffs') + pgFeat(false, 'Watchlist') + pgFeat(false, 'Price history charts') + pgFeat(false, 'Price drop email alerts') + '</ul>' +
+          pgFeat(true, 'Compare prices across all stores') + pgFeat(true, 'Prices refreshed every 3 days') + pgFeat(true, 'Totals with shipping, tax and tariffs') + pgFeat(true, 'Watch 1 racket, saved to your account') + pgFeat(true, 'Email alert when its price drops (checked daily)') + pgFeat(false, 'Price history charts') + '</ul>' +
           '<div class="pg-note" style="margin:0;text-align:left">' + (paid ? '' : (user ? 'Your current plan' : '')) + '</div></div>' +
         '<div class="pg-card pro"><span class="pg-tag">' + (paid ? 'Your plan' : 'Premium') + '</span><div><h2>Premium</h2></div><div class="pg-price">' + esc(price) + '<small> / month</small></div><ul class="pg-list">' +
-          pgFeat(true, 'Everything in Free') + pgFeat(true, 'Watchlist for up to 25 items, saved to your account') + pgFeat(true, 'Full price history chart for every racket') + pgFeat(true, 'Email alerts when a price drops') + pgFeat(true, 'Prices checked every hour for your alerts') + pgFeat(true, 'Text message alerts', true) + pgFeat(true, 'More stores', true) + '</ul>' + cta + '</div>' +
+          pgFeat(true, 'Everything in Free') + pgFeat(true, 'Watchlist for up to 25 items, saved to your account') + pgFeat(true, 'Full price history chart for every racket') + pgFeat(true, 'Email alerts when a price drops') + pgFeat(true, 'Alerts checked every hour, not just daily') + pgFeat(true, 'Text message alerts', true) + pgFeat(true, 'More stores', true) + '</ul>' + cta + '</div>' +
       '</div>' + auth +
       '<p class="pg-note">Secure payment by Stripe. We never see your card. Cancel any time from Billing.</p>' +
       '<div class="pg-faq"><h3>Questions</h3>' +

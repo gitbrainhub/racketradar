@@ -1,7 +1,8 @@
-name: Hourly price alerts
+name: Price alerts
 on:
   schedule:
-    - cron: "23 * * * *"        # every hour
+    - cron: "23 * * * *"        # every hour: Premium alerts
+    - cron: "53 14 * * *"       # once a day: Free alerts too
   workflow_dispatch: {}          # the manual "Run workflow" button
 
 permissions:
@@ -16,6 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ALERT_KEY: ${{ secrets.ALERT_KEY }}
+      GMAIL_USER: ${{ secrets.GMAIL_USER }}
+      GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      DAILY: ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '53 14 * * *') && '1' || '0' }}
     steps:
       - name: Alerts are switched off until ALERT_KEY is added
         if: env.ALERT_KEY == ''

@@ -349,6 +349,8 @@
   }
 
   /* ---------- watchlist ---------- */
+  function signedIn() { return !!(window.RR && RR.user); }
+  function cap() { return premium ? WATCH_MAX : 1; }
   function watchCard(it) {
     var b = best(it);
     if (targets[it.id] == null && b) targets[it.id] = Math.floor((cur() === 'CAD' ? b.now / FX : b.now) * 0.9);
@@ -356,28 +358,31 @@
       ? '<span class="big">' + money(b.now) + '</span><span class="at">' + esc(t('at', { s: STORES[b.key].name })) + '</span>'
       : '<span class="at">' + esc(t('outAll')) + '</span>';
     var extra;
+    var histPart = '';
     if (premium && b) {
       var hist = realHistory(it, b.key);
-      extra = (hist ? '<div class="spark-open" role="button" tabindex="0" data-modal="' + esc(it.id) + '" aria-label="' + esc(t('histBtn')) + '">' + spark(hist) + '</div>' : '<p class="spark-cap">' + esc(t('histStart')) + '</p>') +
-        '<div class="alert-row"><label for="t-' + esc(it.id) + '">' + esc(t('alertBelow')) + '</label>' +
+      histPart = (hist ? '<div class="spark-open" role="button" tabindex="0" data-modal="' + esc(it.id) + '" aria-label="' + esc(t('histBtn')) + '">' + spark(hist) + '</div>' : '<p class="spark-cap">' + esc(t('histStart')) + '</p>');
+    } else if (!premium) histPart = '<p class="locked">' + esc(t('lockedHist')) + '</p>';
+    if (b) {
+      extra = histPart + '<div class="alert-row"><label for="t-' + esc(it.id) + '">' + esc(t('alertBelow')) + '</label>' +
         '<span class="money-in">' + (cur() === 'CAD' ? 'C$' : '$') + '<input id="t-' + esc(it.id) + '" class="target-input" data-id="' + esc(it.id) + '" type="number" inputmode="decimal" min="0" step="1" value="' + targets[it.id] + '"></span>' +
         '<span class="chip" id="hit-' + esc(it.id) + '"' + ((cur() === 'CAD' ? b.now / FX : b.now) <= targets[it.id] ? '' : ' hidden') + '>' + esc(t('hit')) + '</span>' +
-        '<span class="at">' + esc(t('alertsOn')) + '</span></div>';
-    } else extra = '<p class="locked">' + esc(t('lockedHist')) + '</p>';
+        '<span class="at">' + esc(signedIn() ? t(premium ? 'alertsOn' : 'alertsOnFree') : t('alertsSignIn')) + '</span></div>';
+    } else extra = histPart;
     return '<li class="wcard"><div class="wtop"><div>' + (it.image ? '<img class="wthumb" src="' + esc(imgUrl(it.image, 120)) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<div><span class="brand">' + esc(brandName(it.brand)) + '</span><h3>' + esc(localName(it)) + '</h3></div></div>' +
       '<button class="link-btn" type="button" data-action="remove" data-id="' + esc(it.id) + '" aria-label="' + esc(t('remove') + ' ' + localName(it)) + '">' + esc(t('remove')) + '</button></div>' +
       '<div class="wprice">' + priceHtml + '</div>' + extra + '</li>';
   }
   function renderWatch() {
     var items = watch.map(byId).filter(Boolean), aside = document.querySelector('.watch');
-    var html = premium ? items.map(watchCard).join('') : '<li class="slot off" aria-hidden="true"></li><li class="slot off" aria-hidden="true"></li><li class="slot off" aria-hidden="true"></li>';
-    if (premium && !items.length) html = '<li class="slot">' + esc(t('emptyPrem')) + '</li>';
+    var html = items.map(watchCard).join('');
+    if (!items.length) html = '<li class="slot">' + esc(t('emptyPrem')) + '</li>';
     $('#watch-list').innerHTML = html;
-    $('#watch-count').textContent = premium ? t('slots', { n: items.length, m: WATCH_MAX }) : '🔒';
-    $('#watch-sub').textContent = premium ? t('subPrem') : t('subFree');
-    aside.classList.toggle('is-locked', !premium);
-    var ln = $('#limit-note'); ln.hidden = !(premium && fullNote);
-    if (!ln.hidden) { $('#limit-text').textContent = t('limitFull', { n: WATCH_MAX }); var lb = ln.querySelector('button'); if (lb) lb.hidden = true; }
+    $('#watch-count').textContent = t('slots', { n: items.length, m: cap() });
+    $('#watch-sub').textContent = t(premium ? 'subPrem' : 'subFree');
+    aside.classList.remove('is-locked');
+    var ln = $('#limit-note'); ln.hidden = !fullNote;
+    if (!ln.hidden) { $('#limit-text').textContent = t(premium ? 'limitFull' : 'limitFree', { n: WATCH_MAX }); var lb = ln.querySelector('button'); if (lb) { lb.hidden = premium; lb.textContent = t(LIVE ? 'upgradeBtn' : 'previewSw'); } }
     $('#upgrade').hidden = premium;
   }
 
@@ -404,7 +409,7 @@
     var b = best(it), on = totalsOn(), watched = watch.indexOf(it.id) >= 0;
     var rows = Object.keys(STORES).map(function (k) { return rowHtml(it, k, b, on); }).join('');
     var buy = b ? '<a class="btn small" href="' + esc(storeUrl(it, b.key)) + '" target="_blank" rel="noopener" title="' + esc(STORES[b.key].name) + '">' + esc(t('view')) + '</a>' : '';
-    return '<article class="card"' + (premium ? ' data-card="' + esc(it.id) + '"' : '') + '>' + thumbHtml(it) + '<div class="card-top"><div><span class="brand">' + esc(brandName(it.brand)) + '</span><h3>' + esc(localName(it)) + '</h3><p class="color">' + esc((localName(it) !== it.name ? it.brand + ' ' + it.name + (it.color ? ' · ' : '') : '') + (it.color || '')) + '</p></div>' +
+    return '<article class="card"' + ' data-card="' + esc(it.id) + '"' + '>' + thumbHtml(it) + '<div class="card-top"><div><span class="brand">' + esc(brandName(it.brand)) + '</span><h3>' + esc(localName(it)) + '</h3><p class="color">' + esc((localName(it) !== it.name ? it.brand + ' ' + it.name + (it.color ? ' · ' : '') : '') + (it.color || '')) + '</p></div>' +
       '<button class="btn small ghost" type="button" data-action="watch" data-id="' + esc(it.id) + '" aria-pressed="' + watched + '">' + esc(watched ? t('watchingBtn') : t('watch')) + (premium ? '' : ' 🔒') + '</button></div>' +
       '<div class="specs">' + ((it.weights && it.weights.length ? it.weights : (it.weight ? [it.weight] : [])).map(function (w) { return '<span class="spec" title="' + esc(w === '4U' ? tipFor('4U') : '') + '">' + esc(w) + '</span>'; }).join('')) +
       (it.balance ? '<span class="spec" title="' + esc(tipFor(it.balance)) + '">' + esc(BAL[it.balance.toLowerCase()] ? t(BAL[it.balance.toLowerCase()]) : it.balance) + '</span>' : '') +
@@ -413,7 +418,7 @@
       '<button class="btn small ghost" type="button" data-action="hist" data-id="' + esc(it.id) + '" aria-expanded="' + (premium && !!openHist[it.id]) + '">' + esc(premium && openHist[it.id] ? t('histHide') : t('histBtn')) + (premium ? '' : ' 🔒') + '</button></div>' +
       (premium && openHist[it.id] ? histBlock(it) : '') +
       (lockId === it.id && !premium ? '<p class="inline-note" role="status">' + esc(t('histLock')) + ' <button class="link-btn" type="button" data-action="premium-on">' + esc(t(LIVE ? 'upgradeBtn' : 'previewSw')) + '</button></p>' : '') +
-      (limitId === it.id && !premium ? '<p class="inline-note" role="status">' + esc(t('subFree')) + ' <button class="link-btn" type="button" data-action="premium-on">' + esc(t(LIVE ? 'upgradeBtn' : 'previewSw')) + '</button></p>' : '') + '</article>';
+      '</article>';
   }
   function renderResults() {
     if (!loaded) { $('#results').innerHTML = '<p class="empty">' + esc(t(loadError ? 'loadFail' : 'loading')) + '</p>'; return; }
@@ -532,10 +537,9 @@
     renderAll();
   }
   function toggleWatch(id) {
-    if (!premium) { limitId = limitId === id ? '' : id; renderResults(); return; }          // free plan: explain it is a premium feature
     var i = watch.indexOf(id); limitId = ''; limitMsgKey = ''; fullNote = false;
     if (i >= 0) watch.splice(i, 1);
-    else if (watch.length >= WATCH_MAX) { fullNote = true; renderAll(); return; }          // the watchlist holds 25 items in total
+    else if (watch.length >= cap()) { fullNote = true; renderAll(); return; }          // free holds 1 item, premium 25
     else watch.push(id);
     saveWatch(); renderAll();
     var btn = document.querySelector('[data-action="watch"][data-id="' + id + '"]'); if (btn) btn.focus();
@@ -567,7 +571,7 @@
     document.addEventListener('dragstart', function (e) { if (e.target.closest && e.target.closest('.card[data-card]')) e.preventDefault(); });
     document.addEventListener('click', function (e) { if (justDragged) { e.stopPropagation(); e.preventDefault(); } }, true);
     document.addEventListener('pointerdown', function (e) {
-      if (!premium || e.button !== 0 || e.pointerType === 'touch') return;
+      if (e.button !== 0 || e.pointerType === 'touch') return;
       var c = e.target.closest && e.target.closest('.card[data-card]'); if (!c) return;
       if (e.target.closest('a, select, input, textarea, .hist, .chart-frame, button:not(.thumb)')) return;
       st = { card: c, id: c.getAttribute('data-card'), x0: e.clientX, y0: e.clientY, tx: e.clientX, ty: e.clientY, on: false };
@@ -698,9 +702,10 @@
   buildSettings();
   window.RR = {
     cfg: CFG, live: LIVE, dev: DEV, t: t, esc: esc,
+    get user() { return window.RR_USER || null; },
     get premium() { return premium; }, set paid(v) { paid = !!v; }, get paid() { return paid; },
     setPremium: setPremium, getWatch: function () { return watch.slice(); },
-    setWatch: function (a) { watch = (Array.isArray(a) ? a : []).slice(0, WATCH_MAX).filter(function (id) { return !ITEMS.length || byId(id); }); try { localStorage.setItem('rr-watch', JSON.stringify(watch)); } catch (e) {} renderAll(); },
+    setWatch: function (a) { watch = (Array.isArray(a) ? a : []).slice(0, cap()).filter(function (id) { return !ITEMS.length || byId(id); }); try { localStorage.setItem('rr-watch', JSON.stringify(watch)); } catch (e) {} renderAll(); },
     getTargets: function () { return { cur: cur(), v: targets }; },
     setTargets: function (o) { if (o && o.cur === cur() && o.v && typeof o.v === 'object') { targets = o.v; renderWatch(); } },
     closeSettings: function () { if (smEl && !smEl.hidden) { smEl.hidden = true; document.documentElement.classList.remove('noscroll'); } }, openSettings: function (tab) { if (tab) smTab = tab; openSettings(); }, repaintSettings: renderSettings, rerender: renderAll

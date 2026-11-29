@@ -1,5 +1,7 @@
-// Called once an hour by GitHub Actions with the latest prices.
-// Finds Premium members whose watched rackets dropped to their "alert me below" price, and emails them once.
+// Called by GitHub Actions with the latest prices. Two steps:
+//   {mode:'plan', prices, fx, daily}  -> returns the emails to send (nothing is saved yet)
+//   {mode:'confirm', done:[{id,state}]} -> saves "already told them" for the emails that really went out
+// Premium is checked every run (hourly). Free is checked only when daily is true. Free watches 1 racket, Premium 25.
 // Deploy with "Verify JWT" turned OFF. The ALERT_KEY secret below is the lock.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 
@@ -21,21 +23,29 @@ Deno.serve(async (req) => {
   if (!key || !same(req.headers.get('x-alert-key') ?? '', key)) return new Response('no', { status: 401 });
 
   const body = await req.json();
+  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+
+  if (body.mode === 'confirm') {
+    let saved = 0;
+    for (const d of body.done ?? []) {
+      const r = await admin.from('profiles').update({ alert_state: d.state }).eq('id', d.id);
+      if (!r.error) saved++;
+    }
+    return new Response(JSON.stringify({ saved }), { headers: { 'Content-Type': 'application/json' } });
+  }
+
   const prices: Record<string, Price> = body.prices ?? {};
   const fxCAD: number = body.fx?.CAD || 0.7;
+  const daily = body.daily === true;
   const site = Deno.env.get('SITE_URL') ?? 'https://gitbrainhub.github.io/racketradar/';
-  const from = Deno.env.get('ALERT_FROM') ?? 'Racket Radar <onboarding@resend.dev>';
 
-  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data: people, error } = await admin
     .from('profiles')
-    .select('id, email, watch, alerts, alert_state')
-    .eq('plan', 'premium')
+    .select('id, email, plan, watch, alerts, alert_state')
     .eq('email_alerts', true);
   if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500 });
 
-  let emailed = 0;
-  let failed = 0;
+  const out: { id: string; to: string; subject: string; html: string; text: string; state: Record<string, number> }[] = [];
   let checked = 0;
 
   for (const p of people ?? []) {
@@ -43,13 +53,15 @@ Deno.serve(async (req) => {
     const cur: string = targets?.cur === 'CAD' ? 'CAD' : 'USD';
     const tv = targets?.v;
     if (!p.email || !tv || !Array.isArray(p.watch)) continue;
+    const isPremium = p.plan === 'premium';
+    if (!isPremium && !daily) continue;
     checked++;
 
     const before = JSON.stringify(p.alert_state ?? {});
     const state: Record<string, number> = { ...(p.alert_state ?? {}) };
     const hits: { id: string; price: number; target: number; info: Price }[] = [];
 
-    for (const id of p.watch as string[]) {
+    for (const id of (p.watch as string[]).slice(0, isPremium ? 25 : 1)) {
       const info = prices[id];
       const target = Number(tv[id]);
       // Out of stock everywhere, or no target saved: leave things as they are.
@@ -103,21 +115,8 @@ Deno.serve(async (req) => {
       hits.map((h) => `${h.info.name}: ${money(h.price)} at ${h.info.store} (your price ${money(h.target)})\n${h.info.url}`).join('\n\n') +
       `\n\nChange or turn off alerts: ${site}`;
 
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + Deno.env.get('RESEND_API_KEY'), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to: [p.email], subject, html, text }),
-    });
-
-    if (r.ok) {
-      emailed++;
-      await admin.from('profiles').update({ alert_state: state }).eq('id', p.id);
-    } else {
-      // State is not saved, so the next hour tries again.
-      failed++;
-      console.log('resend failed', r.status, await r.text());
-    }
+    out.push({ id: p.id, to: p.email, subject, html, text, state });
   }
 
-  return new Response(JSON.stringify({ premium_checked: checked, emailed, failed }), { headers: { 'Content-Type': 'application/json' } });
+  return new Response(JSON.stringify({ checked, emails: out }), { headers: { 'Content-Type': 'application/json' } });
 });
