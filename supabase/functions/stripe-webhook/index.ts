@@ -36,6 +36,12 @@ Deno.serve(async (req) => {
       current_period_end: end ? new Date(end * 1000).toISOString() : null, cancel_at_period_end: !!obj.cancel_at_period_end,
     };
     const uid = obj.metadata?.user_id;
+    // A person can end up with two subscriptions. Ending the extra one must not remove Premium from the one we track.
+    if (!premium) {
+      const who = uid ? admin.from('profiles').select('stripe_subscription_id').eq('id', uid) : admin.from('profiles').select('stripe_subscription_id').eq('stripe_customer_id', obj.customer);
+      const { data: row } = await who.maybeSingle();
+      if (row?.stripe_subscription_id && row.stripe_subscription_id !== obj.id) return new Response('ok (not the tracked subscription)');
+    }
     ({ error: err } = uid ? await admin.from('profiles').update(patch).eq('id', uid) : await admin.from('profiles').update(patch).eq('stripe_customer_id', obj.customer));
   }
   if (err) return new Response('db error', { status: 500 });                                       // Stripe will retry

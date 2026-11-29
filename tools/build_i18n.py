@@ -40,7 +40,7 @@ EN = {
 ZH = {
  "tagline": "多家商店的羽毛球拍价格，替你盯着。",
  "free": "免费版", "preview": "高级版预览", "previewSw": "预览高级版", "upgradeBtn": "升级到高级版",
- "watchlist": "我的关注", "limitFull": "关注列表已满（{n} 项）。先移除一项再添加。", "slots": "已用 {n}/{m} 个名额", "watching": "关注 {n} 支",
+ "watchlist": "我的关注", "alertsOnFree": "每日邮件提醒", "alertsSignIn": "登录后可收到邮件提醒", "limitFree": "免费版可关注 1 支球拍。升级后最多可关注 {n} 支。", "spamNote": "第一封提醒可能会进入垃圾邮件。若如此，请打开它并点“不是垃圾邮件”。", "limitFull": "关注列表已满（{n} 项）。先移除一项再添加。", "slots": "已用 {n}/{m} 个名额", "watching": "关注 {n} 支",
  "subFree": "关注列表是高级版功能。预览高级版即可使用。", "subPrem": "价格每小时更新一次，提醒已开启。",
  "openSlot": "空位。点任意球拍的“关注”即可加入。", "emptyPrem": "这里还没有球拍。点“关注”，或把球拍拖到这里。",
  "premium": "高级版", "p1": "最多关注 25 件商品", "p2": "降价时发邮件或短信提醒", "p3": "价格每小时更新", "p4": "每支球拍的完整价格历史", "p5": "更多商店，还能添加你自己的",
@@ -67,7 +67,7 @@ ZH = {
 HI = {
  "tagline": "कई दुकानों में बैडमिंटन रैकेट की कीमतें, आपके लिए जाँची हुई।",
  "free": "मुफ़्त प्लान", "preview": "प्रीमियम प्रीव्यू", "previewSw": "प्रीमियम देखें", "upgradeBtn": "प्रीमियम में अपग्रेड करें",
- "watchlist": "आपकी वॉचलिस्ट", "limitFull": "आपकी वॉचलिस्ट भर गई है ({n} आइटम)। नया जोड़ने के लिए एक हटाएँ।", "slots": "{m} में से {n} स्लॉट", "watching": "{n} पर नज़र",
+ "watchlist": "आपकी वॉचलिस्ट", "alertsOnFree": "रोज़ाना ईमेल अलर्ट", "alertsSignIn": "ईमेल अलर्ट पाने के लिए साइन इन करें", "limitFree": "फ़्री प्लान में 1 रैकेट पर नज़र रख सकते हैं। {n} तक के लिए अपग्रेड करें।", "spamNote": "पहला अलर्ट स्पैम में जा सकता है। ऐसा हो तो उसे खोलकर 'स्पैम नहीं है' दबाएँ।", "limitFull": "आपकी वॉचलिस्ट भर गई है ({n} आइटम)। नया जोड़ने के लिए एक हटाएँ।", "slots": "{m} में से {n} स्लॉट", "watching": "{n} पर नज़र",
  "subFree": "वॉचलिस्ट एक प्रीमियम सुविधा है। इसे इस्तेमाल करने के लिए प्रीमियम का प्रिव्यू देखें।", "subPrem": "कीमतें हर घंटे जाँची जाती हैं। अलर्ट चालू हैं।",
  "openSlot": "खाली स्लॉट। जोड़ने के लिए किसी भी रैकेट पर “वॉच” दबाएँ।", "emptyPrem": "यहाँ अभी कुछ नहीं है। रैकेट पर “वॉच करें” दबाएँ या उसे यहाँ खींचकर छोड़ें।",
  "premium": "प्रीमियम", "p1": "25 आइटम तक वॉच करें", "p2": "कीमत गिरने पर ईमेल या टेक्स्ट", "p3": "कीमतें हर घंटे जाँची जाती हैं", "p4": "हर रैकेट का पूरा कीमत इतिहास", "p5": "ज़्यादा दुकानें, और अपनी भी जोड़ें",
@@ -94,7 +94,7 @@ HI = {
 ES = {
  "tagline": "Precios de raquetas de bádminton en varias tiendas, revisados por ti.",
  "free": "Plan gratis", "preview": "Vista previa premium", "previewSw": "Ver premium", "upgradeBtn": "Mejorar a premium",
- "watchlist": "Tu lista de seguimiento", "limitFull": "Tu lista de seguimiento está llena ({n} artículos). Quita uno para añadir otro.", "slots": "{n} de {m} espacios", "watching": "Siguiendo {n}",
+ "watchlist": "Tu lista de seguimiento", "alertsOnFree": "Alerta diaria por correo", "alertsSignIn": "Inicia sesión para recibir alertas por correo", "limitFree": "El plan gratuito sigue 1 raqueta. Mejora para seguir hasta {n}.", "spamNote": "La primera alerta puede llegar a spam. Si pasa, ábrela y pulsa «No es spam».", "limitFull": "Tu lista de seguimiento está llena ({n} artículos). Quita uno para añadir otro.", "slots": "{n} de {m} espacios", "watching": "Siguiendo {n}",
  "subFree": "La lista de seguimiento es una función premium. Prueba el modo premium para usarla.", "subPrem": "Precios revisados cada hora. Alertas activadas.",
  "openSlot": "Espacio libre. Toca Seguir en cualquier raqueta para añadirla.", "emptyPrem": "Aún no hay nada. Toca Seguir en una raqueta o arrástrala aquí.",
  "premium": "Premium", "p1": "Sigue hasta 25 artículos", "p2": "Correo o SMS cuando baje un precio", "p3": "Precios revisados cada hora", "p4": "Historial de precios completo de cada raqueta", "p5": "Más tiendas, y añade las tuyas",
@@ -121,7 +121,7 @@ ES = {
 FR = {
  "tagline": "Les prix des raquettes de badminton dans plusieurs boutiques, surveillés pour vous.",
  "free": "Offre gratuite", "preview": "Aperçu premium", "previewSw": "Voir le premium", "upgradeBtn": "Passer au premium",
- "watchlist": "Votre liste de suivi", "limitFull": "Votre liste de suivi est pleine ({n} articles). Retirez-en un pour en ajouter un autre.", "slots": "{n} sur {m} places", "watching": "{n} suivies",
+ "watchlist": "Votre liste de suivi", "alertsOnFree": "Alerte e-mail quotidienne", "alertsSignIn": "Connectez-vous pour recevoir des alertes e-mail", "limitFree": "Le plan gratuit suit 1 raquette. Passez au premium pour en suivre jusqu'à {n}.", "spamNote": "La première alerte peut arriver dans les spams. Si c'est le cas, ouvrez-la et appuyez sur « Pas du spam ».", "limitFull": "Votre liste de suivi est pleine ({n} articles). Retirez-en un pour en ajouter un autre.", "slots": "{n} sur {m} places", "watching": "{n} suivies",
  "subFree": "La liste de suivi est une fonctionnalité premium. Essayez l'aperçu premium pour l'utiliser.", "subPrem": "Prix vérifiés toutes les heures. Alertes activées.",
  "openSlot": "Place libre. Touchez Suivre sur une raquette pour l'ajouter.", "emptyPrem": "Rien ici pour l'instant. Touchez Suivre sur une raquette ou glissez-la ici.",
  "premium": "Premium", "p1": "Suivez jusqu'à 25 articles", "p2": "E-mail ou SMS quand un prix baisse", "p3": "Prix vérifiés toutes les heures", "p4": "Historique complet des prix de chaque raquette", "p5": "Plus de boutiques, et ajoutez les vôtres",
@@ -148,7 +148,7 @@ FR = {
 ID = {
  "tagline": "Harga raket bulu tangkis di berbagai toko, dipantau untukmu.",
  "free": "Paket gratis", "preview": "Pratinjau premium", "previewSw": "Lihat premium", "upgradeBtn": "Tingkatkan ke premium",
- "watchlist": "Daftar pantauan", "limitFull": "Daftar pantauan penuh ({n} item). Hapus satu untuk menambah yang lain.", "slots": "{n} dari {m} slot", "watching": "{n} dipantau",
+ "watchlist": "Daftar pantauan", "alertsOnFree": "Peringatan email harian", "alertsSignIn": "Masuk untuk mendapat peringatan email", "limitFree": "Paket gratis memantau 1 raket. Tingkatkan untuk memantau hingga {n}.", "spamNote": "Peringatan pertama mungkin masuk ke spam. Jika begitu, buka dan ketuk Bukan spam.", "limitFull": "Daftar pantauan penuh ({n} item). Hapus satu untuk menambah yang lain.", "slots": "{n} dari {m} slot", "watching": "{n} dipantau",
  "subFree": "Daftar pantauan adalah fitur premium. Coba pratinjau premium untuk menggunakannya.", "subPrem": "Harga dicek tiap jam. Peringatan aktif.",
  "openSlot": "Slot kosong. Ketuk Pantau pada raket mana pun untuk menambahkan.", "emptyPrem": "Belum ada apa-apa. Ketuk Pantau pada raket atau seret ke sini.",
  "premium": "Premium", "p1": "Pantau hingga 25 item", "p2": "Email atau SMS saat harga turun", "p3": "Harga dicek tiap jam", "p4": "Riwayat harga lengkap tiap raket", "p5": "Lebih banyak toko, dan tambahkan tokomu sendiri",
@@ -175,7 +175,7 @@ ID = {
 MS = {
  "tagline": "Harga raket badminton di pelbagai kedai, dipantau untuk anda.",
  "free": "Pelan percuma", "preview": "Pratonton premium", "previewSw": "Lihat premium", "upgradeBtn": "Tingkatkan ke premium",
- "watchlist": "Senarai pantauan", "limitFull": "Senarai pantauan penuh ({n} item). Buang satu untuk menambah yang lain.", "slots": "{n} daripada {m} slot", "watching": "{n} dipantau",
+ "watchlist": "Senarai pantauan", "alertsOnFree": "Amaran e-mel harian", "alertsSignIn": "Log masuk untuk mendapat amaran e-mel", "limitFree": "Pelan percuma memantau 1 raket. Naik taraf untuk memantau sehingga {n}.", "spamNote": "Amaran pertama mungkin masuk ke spam. Jika begitu, buka dan tekan Bukan spam.", "limitFull": "Senarai pantauan penuh ({n} item). Buang satu untuk menambah yang lain.", "slots": "{n} daripada {m} slot", "watching": "{n} dipantau",
  "subFree": "Senarai pantauan ialah ciri premium. Cuba pratonton premium untuk menggunakannya.", "subPrem": "Harga disemak setiap jam. Amaran dihidupkan.",
  "openSlot": "Slot kosong. Tekan Pantau pada mana-mana raket untuk menambah.", "emptyPrem": "Belum ada apa-apa. Tekan Pantau pada raket atau seret ke sini.",
  "premium": "Premium", "p1": "Pantau sehingga 25 item", "p2": "E-mel atau SMS apabila harga turun", "p3": "Harga disemak setiap jam", "p4": "Sejarah harga penuh bagi setiap raket", "p5": "Lebih banyak kedai, dan tambah kedai anda sendiri",
@@ -202,7 +202,7 @@ MS = {
 JA = {
  "tagline": "バドミントンラケットの価格を、複数のショップでまとめてチェック。",
  "free": "無料プラン", "preview": "プレミアム体験", "previewSw": "プレミアムを試す", "upgradeBtn": "プレミアムにアップグレード",
- "watchlist": "ウォッチリスト", "limitFull": "ウォッチリストがいっぱいです（{n}件）。1つ削除してから追加してください。", "slots": "{m}枠中{n}枠", "watching": "{n}件ウォッチ中",
+ "watchlist": "ウォッチリスト", "alertsOnFree": "毎日のメール通知", "alertsSignIn": "メール通知を受け取るにはログインしてください", "limitFree": "無料プランでは1本のラケットを登録できます。アップグレードすると最大{n}本まで登録できます。", "spamNote": "最初の通知は迷惑メールに入ることがあります。その場合は開いて「迷惑メールではない」を押してください。", "limitFull": "ウォッチリストがいっぱいです（{n}件）。1つ削除してから追加してください。", "slots": "{m}枠中{n}枠", "watching": "{n}件ウォッチ中",
  "subFree": "ウォッチリストはプレミアム機能です。プレミアムをプレビューしてお試しください。", "subPrem": "価格は1時間ごとに確認。通知はオンです。",
  "openSlot": "空き枠です。ラケットの「ウォッチ」を押すとここに追加されます。", "emptyPrem": "まだありません。ラケットの「ウォッチ」を押すか、ここにドラッグしてください。",
  "premium": "プレミアム", "p1": "最大25点までウォッチ", "p2": "値下がりをメールやSMSでお知らせ", "p3": "価格を1時間ごとに確認", "p4": "全ラケットの価格履歴", "p5": "対応ショップが増え、自分で追加も可能",
@@ -229,7 +229,7 @@ JA = {
 KO = {
  "tagline": "여러 쇼핑몰의 배드민턴 라켓 가격을 대신 확인해 드려요.",
  "free": "무료 플랜", "preview": "프리미엄 미리보기", "previewSw": "프리미엄 미리보기", "upgradeBtn": "프리미엄으로 업그레이드",
- "watchlist": "내 관심 목록", "limitFull": "관심 목록이 가득 찼습니다({n}개). 하나를 삭제한 뒤 추가하세요.", "slots": "{m}칸 중 {n}칸 사용", "watching": "{n}개 관심 중",
+ "watchlist": "내 관심 목록", "alertsOnFree": "매일 이메일 알림", "alertsSignIn": "이메일 알림을 받으려면 로그인하세요", "limitFree": "무료 플랜은 라켓 1개를 관심 목록에 담을 수 있어요. 업그레이드하면 최대 {n}개까지 가능해요.", "spamNote": "첫 알림은 스팸함으로 갈 수 있어요. 그럴 땐 메일을 열고 '스팸 아님'을 누르세요.", "limitFull": "관심 목록이 가득 찼습니다({n}개). 하나를 삭제한 뒤 추가하세요.", "slots": "{m}칸 중 {n}칸 사용", "watching": "{n}개 관심 중",
  "subFree": "관심 목록은 프리미엄 기능이에요. 프리미엄 미리보기로 사용해 보세요.", "subPrem": "가격은 1시간마다 확인해요. 알림이 켜져 있어요.",
  "openSlot": "빈 칸이에요. 아무 라켓의 ‘관심’을 누르면 여기에 담겨요.", "emptyPrem": "아직 아무것도 없어요. 라켓의 ‘관심’을 누르거나 여기로 끌어다 놓으세요.",
  "premium": "프리미엄", "p1": "최대 25개까지 관심 등록", "p2": "가격이 내리면 이메일·문자로 알림", "p3": "가격을 1시간마다 확인", "p4": "모든 라켓의 전체 가격 기록", "p5": "더 많은 쇼핑몰, 직접 추가도 가능",
@@ -256,7 +256,7 @@ KO = {
 DA = {
  "tagline": "Priser på badmintonketsjere i flere butikker, tjekket for dig.",
  "free": "Gratis plan", "preview": "Premium-forhåndsvisning", "previewSw": "Prøv premium", "upgradeBtn": "Opgrader til premium",
- "watchlist": "Din overvågningsliste", "limitFull": "Din overvågningsliste er fuld ({n} varer). Fjern én for at tilføje en anden.", "slots": "{n} af {m} pladser", "watching": "Overvåger {n}",
+ "watchlist": "Din overvågningsliste", "alertsOnFree": "Daglig e-mailadvarsel", "alertsSignIn": "Log ind for at få e-mailadvarsler", "limitFree": "Gratis-abonnementet følger 1 ketsjer. Opgrader for at følge op til {n}.", "spamNote": "Den første advarsel kan havne i spam. Hvis den gør, så åbn den og tryk på Ikke spam.", "limitFull": "Din overvågningsliste er fuld ({n} varer). Fjern én for at tilføje en anden.", "slots": "{n} af {m} pladser", "watching": "Overvåger {n}",
  "subFree": "Overvågningslisten er en premium-funktion. Prøv premium-eksemplet for at bruge den.", "subPrem": "Priser tjekkes hver time. Advarsler er slået til.",
  "openSlot": "Ledig plads. Tryk Overvåg på en ketsjer for at tilføje den.", "emptyPrem": "Intet her endnu. Tryk Overvåg på en ketsjer, eller træk den hertil.",
  "premium": "Premium", "p1": "Overvåg op til 25 varer", "p2": "E-mail eller sms, når en pris falder", "p3": "Priser tjekkes hver time", "p4": "Fuld prishistorik for hver ketsjer", "p5": "Flere butikker, og tilføj dine egne",
@@ -283,7 +283,7 @@ DA = {
 TH = {
  "tagline": "ราคาไม้แบดมินตันจากหลายร้าน ตรวจให้คุณแล้ว",
  "free": "แผนฟรี", "preview": "ตัวอย่างพรีเมียม", "previewSw": "ลองพรีเมียม", "upgradeBtn": "อัปเกรดเป็นพรีเมียม",
- "watchlist": "รายการติดตามของคุณ", "limitFull": "รายการติดตามเต็มแล้ว ({n} รายการ) ลบหนึ่งรายการก่อนเพิ่มใหม่", "slots": "{n} จาก {m} ช่อง", "watching": "ติดตาม {n} รายการ",
+ "watchlist": "รายการติดตามของคุณ", "alertsOnFree": "แจ้งเตือนทางอีเมลรายวัน", "alertsSignIn": "เข้าสู่ระบบเพื่อรับการแจ้งเตือนทางอีเมล", "limitFree": "แผนฟรีติดตามไม้ได้ 1 ไม้ อัปเกรดเพื่อติดตามได้สูงสุด {n} ไม้", "spamNote": "การแจ้งเตือนครั้งแรกอาจเข้าไปอยู่ในสแปม หากเป็นเช่นนั้น ให้เปิดอีเมลแล้วแตะ ไม่ใช่สแปม", "limitFull": "รายการติดตามเต็มแล้ว ({n} รายการ) ลบหนึ่งรายการก่อนเพิ่มใหม่", "slots": "{n} จาก {m} ช่อง", "watching": "ติดตาม {n} รายการ",
  "subFree": "รายการติดตามเป็นฟีเจอร์พรีเมียม ลองดูตัวอย่างพรีเมียมเพื่อใช้งาน", "subPrem": "ตรวจราคาทุกชั่วโมง เปิดการแจ้งเตือนแล้ว",
  "openSlot": "ช่องว่าง กด “ติดตาม” ที่ไม้ตัวไหนก็ได้เพื่อเพิ่มที่นี่", "emptyPrem": "ยังไม่มีอะไร กด “ติดตาม” ที่ไม้ หรือลากมาวางที่นี่",
  "premium": "พรีเมียม", "p1": "ติดตามได้สูงสุด 25 รายการ", "p2": "แจ้งทางอีเมลหรือ SMS เมื่อราคาลด", "p3": "ตรวจราคาทุกชั่วโมง", "p4": "ประวัติราคาเต็มของไม้ทุกตัว", "p5": "ร้านค้ามากขึ้น และเพิ่มร้านของคุณเองได้",
