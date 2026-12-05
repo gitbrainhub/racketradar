@@ -8,6 +8,8 @@ site/data.json (which the website reads). Price history carries over between run
 Usage:  python3 scraper/scrape.py            (from the project folder)
 """
 import argparse, datetime, json, pathlib, random, re, subprocess, sys, time, unicodedata, urllib.error, urllib.request
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from gear import gear_kind, gear_key, gear_name, gear_offer, facet
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADERS = {
@@ -71,7 +73,8 @@ DENY_VENDORS = {"dhs", "butterfly", "selkirk", "franklin", "onix", "crbn (carbon
 # store names that appear as the "vendor" and say nothing about the real brand
 STORE_VENDORS = {"joybadminton", "joy", "badminton warehouse", "badminton avenue", "badminton corner", "yumo"}
 BRAND_ALIASES = {"1yonex": "Yonex", "li ning": "Li-Ning", "lining": "Li-Ning", "li-ning": "Li-Ning",
-                 "fz forza": "Forza", "hndrd": "Hundred", "protech": "Protech"}
+                 "fz forza": "Forza", "hndrd": "Hundred", "protech": "Protech",
+                 "ling-mei": "LingMei", "lingmei": "LingMei", "ling mei": "LingMei", "chao pai": "Chaopai", "chaopai": "Chaopai"}
 KNOWN_BRANDS = ["yonex", "victor", "li-ning", "li ning", "lining", "kawasaki", "carlton", "apacs", "gosen",
                 "mizuno", "forza", "fz forza", "hundred", "kumpoo", "technist", "protech", "lingmei", "qiangli",
                 "jnice", "dunlop", "black knight", "talbot torro", "rsl", "sotx", "felet", "oliver"]
@@ -257,6 +260,44 @@ def usd_rate(currency, fallback):
     except Exception:
         return float(fallback or 1.0)
 
+# ---------- shoes, bags, grips, shuttles, strings ----------
+GEAR_COLORS = COLORS | {"multi", "multicolor", "multicolour", "assorted", "random", "rainbow", "camo", "charcoal", "ivory", "khaki",
+                        "olive", "copper", "champagne", "graphite", "titanium", "fuchsia", "magenta", "tangerine", "lilac", "sand"}
+def add_gear(p, k, rate, items, gcount):
+    kind = gear_kind(p)
+    if not kind:
+        return False
+    brand = resolve_brand(p)
+    if brand == "Other":
+        return False
+    bw = BRAND_WORDS | set(slug(brand).split("-")) | {"lining", "li", "ning"}
+    title = p.get("title", "")
+    key = gear_key(kind, title, bw, GEAR_COLORS)
+    if len(key) < 3:
+        return False
+    offer = gear_offer(kind, p, rate)
+    if not offer:
+        return False
+    pid = kind + "-" + slug(brand) + "-" + key
+    name = gear_name(title, bw, GEAR_COLORS) or key
+    it = items.setdefault(pid, {"id": pid, "cat": kind, "brand": brand, "name": name, "color": "", "facet": "", "prices": {}, "history": {}})
+    if not it.get("facet"):
+        it["facet"] = facet(kind, title, offer.get("n"))
+    src, area = image_url(p)
+    if src and area >= it.get("_imgarea", 0) and (area > it.get("_imgarea", 0) or not it.get("image")):
+        it["image"], it["_imgarea"] = src, area
+    if len(name) < len(it["name"]):
+        it["name"] = name
+    cur = it["prices"].get(k)
+    if cur is None or (offer["stock"], -offer.get("each", offer["now"])) > (cur["stock"], -cur.get("each", cur["now"])):
+        if cur and kind == "shoes":
+            offer["sizes"] = sorted(set(offer.get("sizes", [])) | set(cur.get("sizes", [])), key=float)
+        it["prices"][k] = offer
+    elif kind == "shoes":
+        cur["sizes"] = sorted(set(offer.get("sizes", [])) | set(cur.get("sizes", [])), key=float)
+    gcount[kind] = gcount.get(kind, 0) + 1
+    return True
+
 # ---------- main ----------
 def main():
     ap = argparse.ArgumentParser()
@@ -275,6 +316,9 @@ def main():
             prev = {}
     prev_items = {}                                  # re-keyed with the current matching rules, so history survives rule changes
     for old in prev.get("items", []):
+        if old.get("cat"):                               # gear keeps its id as is
+            prev_items[old["id"]] = old
+            continue
         nk = parse_title(old.get("name", ""))[1]
         nid = slug(old.get("brand", "")) + "-" + nk
         cur = prev_items.setdefault(nid, {**old, "id": nid, "prices": {}, "history": {}})
@@ -300,14 +344,17 @@ def main():
             status[k] = {"ok": False, "error": str(e)[:120]}
             for pid, it in prev_items.items():          # carry forward
                 if k in it.get("prices", {}):
-                    cur = items.setdefault(pid, {**{f: it.get(f, "") for f in ("id", "brand", "name", "color", "grade", "weight", "weights", "balance", "image")}, "prices": {}, "history": {}})
+                    cur = items.setdefault(pid, {**{f: it.get(f, "") for f in ("id", "cat", "facet", "brand", "name", "color", "grade", "weight", "weights", "balance", "image") if f in it}, "prices": {}, "history": {}})
                     cur["prices"][k] = it["prices"][k]
                     cur["history"][k] = it.get("history", {}).get(k, [])
             continue
         n = 0
         ptypes = {}
+        gcount = {}
         for p in products:
             if not is_racket(p):
+                if add_gear(p, k, rate, items, gcount):
+                    pass
                 continue
             name, key, color = parse_title(p.get("title", ""))
             if not key or len(key) < 3:
@@ -336,8 +383,9 @@ def main():
             if cur is None or (offer["stock"], -offer["now"]) > (cur["stock"], -cur["now"]):
                 it["prices"][k] = offer                       # keep best offer per store
             n += 1
-        status[k] = {"ok": True, "products": len(products), "rackets": n, "currency": s.get("currency", "USD"), "rate": round(rate, 4)}
+        status[k] = {"ok": True, "products": len(products), "rackets": n, "gear": gcount, "currency": s.get("currency", "USD"), "rate": round(rate, 4)}
         print(f"[{k}] {len(products)} products, {n} racket listings (rate {rate:.4f})")
+        print("     gear:", gcount)
         print("     product types kept:", sorted(ptypes.items(), key=lambda x: -x[1])[:6])
 
     for it in items.values():
@@ -388,7 +436,7 @@ def main():
         sys.exit(1)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(data, separators=(",", ":")))
-    print(f"Wrote {len(data['items'])} rackets to {out_path}")
+    print(f"Wrote {len(data['items'])} items to {out_path}")
     if not any(v.get("ok") for v in status.values()):
         sys.exit(1)                                        # nothing worked: make the schedule show red
 

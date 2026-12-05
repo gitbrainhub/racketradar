@@ -169,6 +169,19 @@ body.dragging .watch { box-shadow: 0 0 0 2px var(--court); border-radius: 12px; 
 .glossary dt { font-family: var(--font-mono); color: var(--ink); }
 .glossary dd { margin: 0; }
 .results-meta { font: 500 13px var(--font-mono); color: var(--ink-2); }
+/* gear tabs: rackets, shoes, bags, grips, shuttles, strings */
+.cat-tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: 4px; scrollbar-width: none; }
+.cat-tab { min-height: 44px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink-2); font: 600 20px var(--font-display); white-space: nowrap; cursor: pointer; }
+.cat-tab:hover { color: var(--ink); }
+.cat-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--court); }
+.cat-tab .n { font: 500 12px var(--font-mono); opacity: .7; margin-left: 4px; }
+.facets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.facets[hidden], .glossary[hidden], .facet-hint[hidden] { display: none; }
+.facet-lbl { font: 500 12px var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); }
+.facets select { min-height: 36px; border: 1px solid var(--line); border-radius: 999px; padding: 0 12px; background: var(--surface); color: var(--ink); font: 500 14px var(--font-body); }
+.facet-hint { font-size: 13px; color: var(--court); background: var(--surface-2); border-radius: 8px; padding: 8px 12px; }
+.unit { display: block; font: 500 12px var(--font-mono); color: var(--court); }
+.cat-lbl { color: var(--court); }
 .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; margin-top: 4px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; align-content: start; min-width: 0; }
 .card-top { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
@@ -290,7 +303,8 @@ body.dragging .watch { box-shadow: 0 0 0 2px var(--court); border-radius: 12px; 
     </aside>
 
     <main class="finder">
-      <div class="sec-head"><h2 data-i18n="find"></h2><span class="results-meta" id="results-meta" aria-live="polite"></span></div>
+      <nav class="cat-tabs" id="cats" role="tablist" aria-label="Gear"></nav>
+      <div class="sec-head"><h2 id="find-h"></h2><span class="results-meta" id="results-meta" aria-live="polite"></span></div>
       <div class="search-row">
         <input id="q" type="search" placeholder="Search by name, like Auraspeed" aria-label="Search rackets" autocomplete="off">
         <select id="sort" aria-label="Sort rackets">
@@ -302,7 +316,9 @@ body.dragging .watch { box-shadow: 0 0 0 2px var(--court); border-radius: 12px; 
       </div>
       <p class="totals-hint" id="totals-hint" hidden></p>
       <div class="chips" id="brands" role="group" aria-label="Filter by brand"></div>
-      <details class="glossary">
+      <div class="facets" id="facets" role="group" hidden></div>
+      <p class="facet-hint" id="facet-hint" hidden></p>
+      <details class="glossary" id="gloss">
         <summary data-i18n="gloss"></summary>
         <dl>
           <dt>4U</dt><dd data-i18n="g4u"></dd>

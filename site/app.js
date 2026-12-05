@@ -70,6 +70,24 @@
   try { if (/[?&]dev\b/.test(location.search)) localStorage.setItem('rr-dev', '1'); if (/[?&]nodev\b/.test(location.search)) localStorage.removeItem('rr-dev'); DEV = localStorage.getItem('rr-dev') === '1'; } catch (e) {}
   var watch = loadWatch();
 
+  /* ---------- gear tabs: rackets, shoes, bags, grips, shuttles, strings ---------- */
+  var CATS = [['racket', 'tabRacket'], ['shoes', 'tabShoes'], ['bag', 'tabBags'], ['grip', 'tabGrips'], ['shuttle', 'tabShuttles'], ['string', 'tabStrings']];
+  var TABKEY = {}; CATS.forEach(function (c) { TABKEY[c[0]] = c[1]; });
+  var PER = { grip: 'perGrip', shuttle: 'perTube', string: 'perSet' };     // compared per unit so packs line up fairly
+  var FACETS = {
+    racket: ['fWeight', [['3U', '3U'], ['4U', '4U'], ['5U', '5U']]],
+    bag: ['fHolds', [['3', 'holdsN'], ['6', 'holdsN'], ['9', 'hold9'], ['backpack', 'fBackpack']]],
+    grip: ['fType', [['over', 'gOver'], ['towel', 'gTowel'], ['replace', 'gReplace']]],
+    shuttle: ['fKind', [['feather', 'sFeather'], ['nylon', 'sNylon']]],
+    string: ['fFormat', [['set', 'stSet'], ['reel', 'stReel']]]
+  };
+  var HINTS = { shoes: 'hintShoes', grip: 'hintGrip', shuttle: 'hintShuttle', string: 'hintString' };
+  var cat = 'racket', facetV = '';
+  try { var sc = sessionStorage.getItem('rr-cat'); if (TABKEY[sc]) cat = sc; } catch (e) {}
+  function catOf(it) { return it.cat || 'racket'; }
+  function perUnit(it) { return PER[catOf(it)]; }
+  function sizeOk(it, k) { var p = it.prices[k]; return catOf(it) !== 'shoes' || !prefs.size || (p.sizes || []).indexOf(prefs.size) >= 0; }
+
   function $(s) { return document.querySelector(s); }
   function t(k, v) { var s = (T[prefs.lang] && T[prefs.lang][k]) || (T.en && T.en[k]) || k; if (v) Object.keys(v).forEach(function (n) { s = s.replace('{' + n + '}', v[n]); }); return s; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -88,7 +106,7 @@
       p.lang = pickLang(l);
       if (/-ca$/.test(l)) p.country = 'CA';
       var s = JSON.parse(localStorage.getItem('rr-prefs'));
-      if (s && typeof s === 'object') { if (T[s.lang]) p.lang = s.lang; p.country = s.country === 'CA' ? 'CA' : 'US'; p.region = typeof s.region === 'string' ? s.region : ''; }
+      if (s && typeof s === 'object') { if (T[s.lang]) p.lang = s.lang; p.size = typeof s.size === 'string' ? s.size : ''; p.country = s.country === 'CA' ? 'CA' : 'US'; p.region = typeof s.region === 'string' ? s.region : ''; }
     } catch (e) {}
     return p;
   }
@@ -132,13 +150,14 @@
   function best(it) {
     var b = null, on = totalsOn();
     Object.keys(STORES).forEach(function (k) {
-      var p = it.prices[k]; if (!p || !p.stock) return;
-      var amount = p.now;
+      var p = it.prices[k]; if (!p || !p.stock || !sizeOk(it, k)) return;
+      var amount = p.now, n = perUnit(it) ? (p.n || 1) : 1;
       if (on) { var tt = totalFor(it, k); if (!tt || tt.unknown) return; amount = tt.total; }
-      if (!b || amount < b.amount) b = { key: k, amount: amount, now: p.now, was: p.was, path: p.path };
+      amount = amount / n;
+      if (!b || amount < b.amount) b = { key: k, amount: amount, now: p.now, was: p.was, path: p.path, each: p.now / n };
     });
     if (!b && on) { // nothing has a computable total: fall back to listed price
-      Object.keys(STORES).forEach(function (k) { var p = it.prices[k]; if (p && p.stock && (!b || p.now < b.amount)) b = { key: k, amount: p.now, now: p.now, was: p.was, path: p.path, noTotal: true }; });
+      Object.keys(STORES).forEach(function (k) { var p = it.prices[k], n = perUnit(it) ? (p && p.n || 1) : 1; if (p && p.stock && sizeOk(it, k) && (!b || p.now / n < b.amount)) b = { key: k, amount: p.now / n, now: p.now, was: p.was, path: p.path, noTotal: true, each: p.now / n }; });
     }
     return b;
   }
@@ -355,7 +374,7 @@
     var b = best(it);
     if (targets[it.id] == null && b) targets[it.id] = Math.floor((cur() === 'CAD' ? b.now / FX : b.now) * 0.9);
     var priceHtml = b
-      ? '<span class="big">' + money(b.now) + '</span><span class="at">' + esc(t('at', { s: STORES[b.key].name })) + '</span>'
+      ? '<span class="big">' + money(b.now) + '</span><span class="at">' + esc(t('at', { s: STORES[b.key].name })) + '</span>' + (perUnit(it) ? '<span class="unit">' + esc(t(perUnit(it), { p: money(b.each) })) + '</span>' : '')
       : '<span class="at">' + esc(t('outAll')) + '</span>';
     var extra;
     var histPart = '';
@@ -369,7 +388,7 @@
         '<span class="chip" id="hit-' + esc(it.id) + '"' + ((cur() === 'CAD' ? b.now / FX : b.now) <= targets[it.id] ? '' : ' hidden') + '>' + esc(t('hit')) + '</span>' +
         '<span class="at">' + esc(signedIn() ? t(premium ? 'alertsOn' : 'alertsOnFree') : t('alertsSignIn')) + '</span></div>' + (signedIn() ? '<p class="spark-cap">' + esc(t('spamNote')) + '</p>' : '');
     } else extra = histPart;
-    return '<li class="wcard"><div class="wtop"><div>' + (it.image ? '<img class="wthumb" src="' + esc(imgUrl(it.image, 120)) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<div><span class="brand">' + esc(brandName(it.brand)) + '</span><h3>' + esc(localName(it)) + '</h3></div></div>' +
+    return '<li class="wcard"><div class="wtop"><div>' + (it.image ? '<img class="wthumb" src="' + esc(imgUrl(it.image, 120)) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') + '<div><span class="brand">' + (catOf(it) !== 'racket' ? '<span class="cat-lbl">' + esc(t(TABKEY[catOf(it)])) + '</span> · ' : '') + esc(brandName(it.brand)) + '</span><h3>' + esc(localName(it)) + '</h3></div></div>' +
       '<button class="link-btn" type="button" data-action="remove" data-id="' + esc(it.id) + '" aria-label="' + esc(t('remove') + ' ' + localName(it)) + '">' + esc(t('remove')) + '</button></div>' +
       '<div class="wprice">' + priceHtml + '</div>' + extra + '</li>';
   }
@@ -389,10 +408,18 @@
   /* ---------- racket cards ---------- */
   function rowHtml(it, k, b, on) {
     var p = it.prices[k], s = STORES[k]; if (!p) return '';
-    var isBest = b && b.key === k, tt = on && p.stock ? totalFor(it, k) : null;
-    var cell = p.stock
+    var fits = sizeOk(it, k), isBest = b && b.key === k, tt = on && p.stock && fits ? totalFor(it, k) : null;
+    var cell = !fits ? '<span class="pc out">' + esc(t('noSize')) + '</span>' : p.stock
       ? '<span class="pc">' + money(p.now) + (p.was ? '<s>' + money(p.was) + '</s>' : '') + '</span>'
       : '<span class="pc out">' + esc(t('out')) + '</span>';
+    var per = perUnit(it), unitRow = '';
+    if (per && p.stock && fits) {
+      var n = p.n || 1, c = catOf(it), pack = '';
+      if (c === 'grip' && n > 1) pack = t('packOf', { n: Math.round(n) });
+      else if (c === 'shuttle' && n !== 1) pack = t('tubesN', { n: Math.round(n * 100) / 100 });
+      else if (c === 'string' && n >= 5) pack = t('reelN', { n: Math.round(n) });
+      unitRow = '<div class="brk"><span class="unit">' + esc((pack ? pack + ' · ' : '') + t(per, { p: money(p.now / n) })) + '</span></div>';
+    }
     var badges = (RULES[k] && RULES[k].fromCA && prefs.country === 'US' ? '<span class="sample" title="' + esc(t('tariff')) + '">' + esc(t('fromCA')) + '</span>' : '') + (isBest ? '<span class="low">' + esc(t('lowest')) + '</span>' : '');
     var brk = '';
     if (tt && tt.unknown) brk = '<div class="brk">' + esc(t('unknownShip')) + '</div>';
@@ -403,7 +430,7 @@
       if (tt.tariff > 0) bits.push('+' + money(tt.tariff) + ' ' + t('tariff'));
       brk = '<div class="brk"><strong>' + esc(t('total', { t: money(tt.total) })) + '</strong> · ' + esc(bits.join(' · ')) + (tt.sure ? '' : ' · ' + esc(t('est'))) + (tt.note ? ' · ' + esc(t(tt.note)) : '') + '</div>';
     }
-    return '<li' + (isBest ? ' class="best"' : '') + '><a class="row-link" href="' + esc(storeUrl(it, k)) + '" target="_blank" rel="noopener" aria-label="' + esc(s.name) + '"></a><span class="store">' + esc(s.name) + badges + '</span>' + cell + brk + '</li>';
+    return '<li' + (isBest ? ' class="best"' : '') + '><a class="row-link" href="' + esc(storeUrl(it, k)) + '" target="_blank" rel="noopener" aria-label="' + esc(s.name) + '"></a><span class="store">' + esc(s.name) + badges + '</span>' + cell + unitRow + brk + '</li>';
   }
   function cardHtml(it) {
     var b = best(it), on = totalsOn(), watched = watch.indexOf(it.id) >= 0;
@@ -411,19 +438,57 @@
     var buy = b ? '<a class="btn small" href="' + esc(storeUrl(it, b.key)) + '" target="_blank" rel="noopener" title="' + esc(STORES[b.key].name) + '">' + esc(t('view')) + '</a>' : '';
     return '<article class="card"' + ' data-card="' + esc(it.id) + '"' + '>' + thumbHtml(it) + '<div class="card-top"><div><span class="brand">' + esc(brandName(it.brand)) + '</span><h3>' + esc(localName(it)) + '</h3><p class="color">' + esc((localName(it) !== it.name ? it.brand + ' ' + it.name + (it.color ? ' · ' : '') : '') + (it.color || '')) + '</p></div>' +
       '<button class="btn small ghost" type="button" data-action="watch" data-id="' + esc(it.id) + '" aria-pressed="' + watched + '">' + esc(watched ? t('watchingBtn') : t('watch')) + (premium ? '' : ' 🔒') + '</button></div>' +
-      '<div class="specs">' + ((it.weights && it.weights.length ? it.weights : (it.weight ? [it.weight] : [])).map(function (w) { return '<span class="spec" title="' + esc(w === '4U' ? tipFor('4U') : '') + '">' + esc(w) + '</span>'; }).join('')) +
+      (catOf(it) !== 'racket' ? gearSpecs(it) : '<div class="specs">' + ((it.weights && it.weights.length ? it.weights : (it.weight ? [it.weight] : [])).map(function (w) { return '<span class="spec" title="' + esc(w === '4U' ? tipFor('4U') : '') + '">' + esc(w) + '</span>'; }).join('')) +
       (it.balance ? '<span class="spec" title="' + esc(tipFor(it.balance)) + '">' + esc(BAL[it.balance.toLowerCase()] ? t(BAL[it.balance.toLowerCase()]) : it.balance) + '</span>' : '') +
-      (it.grade ? '<span class="spec">' + esc(GRD[it.grade.toLowerCase()] ? t(GRD[it.grade.toLowerCase()]) : it.grade) + '</span>' : '') + '</div>' +
+      (it.grade ? '<span class="spec">' + esc(GRD[it.grade.toLowerCase()] ? t(GRD[it.grade.toLowerCase()]) : it.grade) + '</span>' : '') + '</div>') +
       '<ul class="prices">' + rows + '</ul><div class="card-foot">' + buy +
       '<button class="btn small ghost" type="button" data-action="hist" data-id="' + esc(it.id) + '" aria-expanded="' + (premium && !!openHist[it.id]) + '">' + esc(premium && openHist[it.id] ? t('histHide') : t('histBtn')) + (premium ? '' : ' 🔒') + '</button></div>' +
       (premium && openHist[it.id] ? histBlock(it) : '') +
       (lockId === it.id && !premium ? '<p class="inline-note" role="status">' + esc(t('histLock')) + ' <button class="link-btn" type="button" data-action="premium-on">' + esc(t(LIVE ? 'upgradeBtn' : 'previewSw')) + '</button></p>' : '') +
       '</article>';
   }
+  function gearSpecs(it) {
+    var c = catOf(it), out = [], f = FACETS[c];
+    if (f && it.facet) f[1].forEach(function (x) { if (x[0] === it.facet) out.push(t(x[1], { n: x[0] })); });
+    if (c === 'shoes') {
+      var all = {};
+      Object.keys(it.prices).forEach(function (k) { var p = it.prices[k]; if (p.stock) (p.sizes || []).forEach(function (z) { all[z] = 1; }); });
+      var zs = Object.keys(all).sort(function (a, b) { return a - b; });
+      if (zs.length) out.push(t('sizesIn', { s: zs.length > 8 ? zs[0] + '–' + zs[zs.length - 1] : zs.join(', ') }));
+    }
+    return '<div class="specs">' + out.map(function (x) { return '<span class="spec" style="cursor:default">' + esc(x) + '</span>'; }).join('') + '</div>';
+  }
+  function facetOk(it) {
+    var c = catOf(it);
+    if (c === 'shoes') return !prefs.size || Object.keys(it.prices).some(function (k) { var p = it.prices[k]; return p.stock && (p.sizes || []).indexOf(prefs.size) >= 0; });
+    if (!facetV) return true;
+    if (c === 'racket') return (it.weights || []).indexOf(facetV) >= 0 || it.weight === facetV;
+    return it.facet === facetV;
+  }
+  function renderTabs() {
+    var n = {}; ITEMS.forEach(function (i) { n[catOf(i)] = (n[catOf(i)] || 0) + 1; });
+    $('#cats').innerHTML = CATS.map(function (c) {
+      return '<button type="button" class="cat-tab" role="tab" data-action="cat" data-cat="' + c[0] + '" aria-selected="' + (c[0] === cat) + '">' + esc(t(c[1])) + (loaded ? '<span class="n">' + (n[c[0]] || 0) + '</span>' : '') + '</button>';
+    }).join('');
+  }
+  function renderFacets() {
+    var box = $('#facets'), f = FACETS[cat], html = '';
+    if (cat === 'shoes') {
+      var opts = '<option value="">' + esc(t('fAnySize')) + '</option>';
+      for (var z = 4; z <= 14; z += 0.5) opts += '<option value="' + z + '"' + (String(z) === prefs.size ? ' selected' : '') + '>US ' + z + '</option>';
+      html = '<label class="facet-lbl" for="shoe-size">' + esc(t('fSize')) + '</label><select id="shoe-size">' + opts + '</select>';
+    } else if (f) {
+      html = '<span class="facet-lbl">' + esc(t(f[0])) + '</span>' + f[1].map(function (x) {
+        return '<button class="chip-btn" type="button" data-action="facet" data-v="' + esc(x[0]) + '" aria-pressed="' + (x[0] === facetV) + '">' + esc(t(x[1], { n: x[0] })) + '</button>';
+      }).join('');
+    }
+    box.innerHTML = html; box.hidden = !html; box.setAttribute('aria-label', f ? t(f[0]) : t('fSize'));
+    var h = $('#facet-hint'); h.hidden = !HINTS[cat]; h.textContent = HINTS[cat] ? t(HINTS[cat]) : '';
+  }
   function renderResults() {
     if (!loaded) { $('#results').innerHTML = '<p class="empty">' + esc(t(loadError ? 'loadFail' : 'loading')) + '</p>'; return; }
     var q = $('#q').value.trim().toLowerCase(), sort = $('#sort').value;
-    var list = ITEMS.filter(function (it) { return (brand === 'All' || it.brand === brand) && (it.brand + ' ' + brandName(it.brand) + ' ' + it.name + ' ' + localName(it) + ' ' + (it.color || '')).toLowerCase().indexOf(q) >= 0; });
+    var list = ITEMS.filter(function (it) { return catOf(it) === cat && facetOk(it) && (brand === 'All' || it.brand === brand) && (it.brand + ' ' + brandName(it.brand) + ' ' + it.name + ' ' + localName(it) + ' ' + (it.color || '')).toLowerCase().indexOf(q) >= 0; });
     function amt(it) { var b = best(it); return b ? b.amount : Infinity; }
     list.sort(function (a, b) {
       if (sort === 'high') return (amt(b) === Infinity ? -1 : amt(b)) - (amt(a) === Infinity ? -1 : amt(a));
@@ -432,14 +497,14 @@
       return amt(a) - amt(b);
     });
     $('#results').innerHTML = list.length
-      ? list.slice(0, shown).map(cardHtml).join('') + (list.length > shown ? '<button class="btn ghost" type="button" data-action="more" style="grid-column:1/-1">' + esc(t('more', { n: list.length - shown })) + '</button>' : '')
-      : '<p class="empty">' + esc(t('none')) + '</p>';
-    $('#results-meta').textContent = list.length === 1 ? t('racket1') : t('rackets', { n: list.length });
+      ? list.slice(0, shown).map(cardHtml).join('') + (list.length > shown ? '<button class="btn ghost" type="button" data-action="more" style="grid-column:1/-1">' + esc(t(cat === 'racket' ? 'more' : 'moreGear', { n: list.length - shown })) + '</button>' : '')
+      : '<p class="empty">' + esc(t(cat === 'racket' ? 'none' : 'noneGear')) + '</p>';
+    $('#results-meta').textContent = cat === 'racket' ? (list.length === 1 ? t('racket1') : t('rackets', { n: list.length })) : (list.length === 1 ? t('item1') : t('items', { n: list.length }));
     scrollCharts();
   }
   function renderBrands() {
     var counts = {}, names = ['All'];
-    ITEMS.forEach(function (i) { counts[i.brand] = (counts[i.brand] || 0) + 1; });
+    ITEMS.forEach(function (i) { if (catOf(i) === cat) counts[i.brand] = (counts[i.brand] || 0) + 1; });
     Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 14).forEach(function (n) { names.push(n); });
     $('#brands').innerHTML = names.map(function (n) {
       return '<button class="chip-btn" type="button" data-action="brand" data-brand="' + esc(n) + '" aria-pressed="' + (n === brand) + '">' + esc(n === 'All' ? t('all') : brandName(n)) + '</button>';
@@ -451,7 +516,11 @@
   function renderStatic() {
     document.documentElement.lang = { zh: 'zh-CN', 'zh-TW': 'zh-TW' }[prefs.lang] || prefs.lang;
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
-    $('#q').placeholder = t('search'); $('#q').setAttribute('aria-label', t('search'));
+    var sr = t(cat === 'racket' ? 'search' : 'sr_' + cat);
+    $('#q').placeholder = sr; $('#q').setAttribute('aria-label', sr);
+    $('#find-h').textContent = t(cat === 'racket' ? 'find' : 'find_' + cat);
+    var lo = document.querySelector('#sort option[value="low"]'); if (lo) lo.textContent = t(PER[cat] ? 'sLowUnit' : 'sLow');
+    $('#gloss').hidden = cat !== 'racket';
     $('#lbl-country').textContent = t('country'); $('#lbl-lang').textContent = t('lang');
     $('#lbl-region').textContent = prefs.country === 'CA' ? t('regionCA') : t('region');
     var tbl = regionTable(), codes = Object.keys(tbl).sort(function (a, b) { return tbl[a][0] < tbl[b][0] ? -1 : 1; });
@@ -529,7 +598,7 @@
   function closeSettings() { smEl.hidden = true; document.documentElement.classList.remove('noscroll'); if (gearBtn) gearBtn.focus(); }
   applyTheme(getTheme());
 
-  function renderAll() { renderStatic(); renderWatch(); renderBrands(); renderResults(); renderSettings(); }
+  function renderAll() { renderStatic(); renderTabs(); renderWatch(); renderBrands(); renderFacets(); renderResults(); renderSettings(); }
 
   /* ---------- actions ---------- */
   function setPremium(v) {
@@ -555,6 +624,8 @@
     else if (a === 'premium-on') { if (LIVE && window.RR && RR.upgrade) RR.upgrade(); else setPremium(true); }
     else if (a === 'brand') { brand = el.getAttribute('data-brand'); shown = PAGE; renderBrands(); renderResults(); }
     else if (a === 'more') { shown += PAGE; renderResults(); }
+    else if (a === 'cat') { cat = el.getAttribute('data-cat'); brand = 'All'; facetV = ''; shown = PAGE; $('#q').value = ''; try { sessionStorage.setItem('rr-cat', cat); } catch (x) {} renderStatic(); renderTabs(); renderBrands(); renderFacets(); renderResults(); var tb = document.querySelector('.cat-tab[data-cat="' + cat + '"]'); if (tb) tb.focus(); }
+    else if (a === 'facet') { var fv = el.getAttribute('data-v'); facetV = facetV === fv ? '' : fv; shown = PAGE; renderFacets(); renderResults(); }
   });
   /* drag a racket onto the watchlist (premium): it hangs from the cursor like a pendulum, so grab it by the bottom and it swings upside down */
   (function () {
@@ -686,6 +757,7 @@
   $('#premium-switch').addEventListener('click', function () { setPremium(!premium); });
   $('#q').addEventListener('input', function () { shown = PAGE; renderResults(); });
   $('#sort').addEventListener('change', function () { shown = PAGE; renderResults(); });
+  document.addEventListener('change', function (e) { if (e.target.id === 'shoe-size') { prefs.size = e.target.value; savePrefs(); shown = PAGE; renderResults(); renderWatch(); } });
   $('#country').addEventListener('change', function (e) { prefs.country = e.target.value === 'CA' ? 'CA' : 'US'; prefs.region = ''; targets = {}; savePrefs(); renderAll(); });
   $('#region').addEventListener('change', function (e) { prefs.region = e.target.value; savePrefs(); renderStatic(); renderWatch(); renderResults(); });
   $('#lang').addEventListener('change', function (e) { prefs.lang = T[e.target.value] ? e.target.value : 'en'; savePrefs(); renderAll(); });
