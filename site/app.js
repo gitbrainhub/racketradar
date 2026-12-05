@@ -62,7 +62,7 @@
   })();
 
   /* ---------- state ---------- */
-  var STORES = {}, ITEMS = [], FX = 0.71, loaded = false, updatedISO = '';
+  var MOVED = {}, STORES = {}, ITEMS = [], FX = 0.71, loaded = false, updatedISO = '';
   var prefs = loadPrefs();
   var openHist = {}, lockId = '';
   var premium = false, brand = 'All', shown = PAGE, limitId = '', limitMsgKey = '', targets = {}, fullNote = false, WATCH_MAX = Math.max(1, (window.RR_CFG && window.RR_CFG.watchMax) | 0 || 25);
@@ -779,9 +779,9 @@
     get user() { return window.RR_USER || null; },
     get premium() { return premium; }, set paid(v) { paid = !!v; }, get paid() { return paid; },
     setPremium: setPremium, getWatch: function () { return watch.slice(); },
-    setWatch: function (a) { watch = (Array.isArray(a) ? a : []).slice(0, cap()).filter(function (id) { return !ITEMS.length || byId(id); }); try { localStorage.setItem('rr-watch', JSON.stringify(watch)); } catch (e) {} renderAll(); },
+    setWatch: function (a) { watch = (Array.isArray(a) ? a : []).map(function (id) { return MOVED[id] || id; }).filter(function (id, i, l) { return l.indexOf(id) === i; }).slice(0, cap()).filter(function (id) { return !ITEMS.length || byId(id); }); try { localStorage.setItem('rr-watch', JSON.stringify(watch)); } catch (e) {} renderAll(); },
     getTargets: function () { return { cur: cur(), v: targets }; },
-    setTargets: function (o) { if (o && o.cur === cur() && o.v && typeof o.v === 'object') { targets = o.v; renderWatch(); } },
+    setTargets: function (o) { if (o && o.cur === cur() && o.v && typeof o.v === 'object') { targets = o.v; Object.keys(MOVED).forEach(function (id) { if (targets[id] != null) { if (targets[MOVED[id]] == null) targets[MOVED[id]] = targets[id]; delete targets[id]; } }); renderWatch(); } },
     closeSettings: function () { if (smEl && !smEl.hidden) { smEl.hidden = true; document.documentElement.classList.remove('noscroll'); } }, openSettings: function (tab) { if (tab) smTab = tab; openSettings(); }, repaintSettings: renderSettings, rerender: renderAll
   };
   renderAll();
@@ -790,7 +790,10 @@
     Object.keys(d.stores).forEach(function (k) { STORES[k] = { name: d.stores[k].name, home: d.stores[k].home, ok: d.stores[k].ok }; });
     ITEMS = d.items; updatedISO = d.updated; loaded = true;
     FX = (d.fx && d.fx.CAD) || (d.stores.yumo && d.stores.yumo.rate) || 0.71;
-    watch = watch.filter(function (id) { return byId(id); });
+    var mv = d.moved || {};                               // items merged into another: follow them
+    watch = watch.map(function (id) { return mv[id] || id; }).filter(function (id, i, a) { return byId(id) && a.indexOf(id) === i; });
+    Object.keys(targets).forEach(function (id) { if (mv[id]) { if (targets[mv[id]] == null) targets[mv[id]] = targets[id]; delete targets[id]; } });
+    MOVED = mv; saveWatch();
     renderAll();
   }).catch(function () { loadError = true; renderAll(); });
 })();

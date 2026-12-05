@@ -62,7 +62,7 @@ NOT_RACKET = re.compile(
     r"balls?|pins?|poles?|ropes?|giftbox|anniversary\s+box|watch|wrist|elbow|knee|ankle|enhancer|jersey|polo|parts?|outdoor|sets?)\b", re.I)
 OTHER_SPORT = re.compile(
     r"\b(pickleball|tennis|squash|padel|paddles?|table[\s-]*tennis|ping[\s-]*pong|blades?|rubbers?|sponges?|"
-    r"penhold|shakehand|boomstik)\b", re.I)
+    r"penhold|shakehand|boomstik|ezone|vcore|astrel|percept|discontinued\s+(?:collection|legendary))\b", re.I)   # Yonex tennis lines; a mystery-box listing
 RACKET_WORD = re.compile(r"\b(racket|racquet)s?\b", re.I)
 RACKET_TAG = re.compile(r"^(badminton[\s-]*)?(rackets?|racquets?)$", re.I)
 
@@ -152,7 +152,33 @@ NOISE = {"tk", "ars", "thruster", "x", "store", "collection", "capsule", "untrun
 ALIASES = {"1000-nanoflare": "1000z-nanoflare"}
 NAME_FORCE = {"1000z-nanoflare": "Nanoflare 1000 Z", "100zz-astrox-va": "VA Astrox 100ZZ"}
 # Item id -> the exact name on the brand's official site (checked by hand). Wins over everything else.
-OFFICIAL = {k: v for k, v in json.loads((pathlib.Path(__file__).parent / "official_names.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
+_OFF = json.loads((pathlib.Path(__file__).parent / "official_names.json").read_text(encoding="utf-8"))
+OFFICIAL = {k: v for k, v in _OFF.items() if not k.startswith("_")}
+# Old id -> id it was folded into (two store listings that turned out to be the same item).
+MERGE = _OFF.get("_merge", {})
+# Item id -> brand to show, where a store files it under a wrong vendor name ("Rsl", "Sh").
+BRAND = _OFF.get("_brand", {})
+
+def better(a, b):
+    """The better of two offers from one store: in stock first, then cheaper."""
+    if a is None: return b
+    if b is None: return a
+    return b if (b["stock"], -b["now"]) > (a["stock"], -a["now"]) else a
+
+def fold(into, it):
+    """Put item `it` into item `into`: best offer per store, longest history per store, fill empty fields."""
+    for k, o in it.get("prices", {}).items():
+        into["prices"][k] = better(into["prices"].get(k), o)
+    for k, h in it.get("history", {}).items():
+        if len(h) > len(into["history"].get(k, [])):
+            into["history"][k] = h
+    for f, v in it.items():
+        if f in ("id", "prices", "history", "name"):
+            continue
+        if f == "weights":
+            into["weights"] = sorted(set(into.get("weights") or []) | set(v or []))
+        elif v and not into.get(f):
+            into[f] = v
 # Some stores use a marketing slide (red circles, text) as photo #1. Use photo number N (0 = first) for these.
 IMAGE_PICK = {"apacs-blizzard-pro-zz": 1}
 def match_key(title, fallback_key):
@@ -318,8 +344,16 @@ def main():
             prev = {}
     prev_items = {}                                  # re-keyed with the current matching rules, so history survives rule changes
     for old in prev.get("items", []):
+        if old.get("id") in MERGE:                       # folded into another item: its history goes there
+            nid = MERGE[old["id"]]
+            cur = prev_items.setdefault(nid, {**old, "id": nid, "prices": {}, "history": {}})
+            fold(cur, old)
+            continue
         if old.get("cat") or old.get("id") in OFFICIAL:  # gear, and items renamed to the official name, keep their id as is
-            prev_items[old["id"]] = old
+            if old["id"] in prev_items:
+                fold(prev_items[old["id"]], old)
+            else:
+                prev_items[old["id"]] = old
             continue
         nk = parse_title(old.get("name", ""))[1]
         nid = slug(old.get("brand", "")) + "-" + nk
@@ -400,9 +434,18 @@ def main():
         for ck, nm in NAME_FORCE.items():
             if pid.endswith("-" + ck):
                 it["name"] = nm                              # e.g. 1000 and 1000Z are one racket, shown as 1000Z
+    for old_id, new_id in MERGE.items():                 # same item listed twice: one card
+        if old_id in items:
+            it = items.pop(old_id)
+            if new_id in items:
+                fold(items[new_id], it)
+            else:
+                items[new_id] = {**it, "id": new_id}
     for pid, it in items.items():
         if pid in OFFICIAL:
             it["name"] = OFFICIAL[pid]                       # official brand spelling
+        if pid in BRAND:
+            it["brand"] = BRAND[pid]
 
     # price history: one point per run, kept even when the price is flat
     for pid, it in items.items():
@@ -435,6 +478,7 @@ def main():
         "fx": {"CAD": round(usd_rate("CAD", 0.71), 5)},          # US dollars per Canadian dollar, for the page's currency switch
         "stores": {s["key"]: {"name": s["name"], "home": s["home"], **status.get(s["key"], {})} for s in stores},
         "items": sorted(items.values(), key=lambda i: (i["brand"], i["name"])),
+        "moved": MERGE,                                  # old id -> new id, so saved watchlists follow a merged item
     }
     if not any(v.get("ok") for v in status.values()):
         print("Every store failed, so nothing was saved. Wait a while and try again.", file=sys.stderr)

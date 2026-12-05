@@ -53,6 +53,9 @@ def main():
                 "url": stores[k]["home"].rstrip("/") + path,
                 "name": (it["brand"] + " " + it["name"]).strip(),
             }
+    for old, new in data.get("moved", {}).items():           # watchlists saved before two listings were merged
+        if new in prices and old not in prices:
+            prices[old] = prices[new]
     plan = call({"mode": "plan", "daily": DAILY, "fx": data.get("fx", {}), "prices": prices})
     todo = plan.get("emails", [])[:MAX_PER_RUN]
     print("checked", plan.get("checked"), "| to send", len(todo))
