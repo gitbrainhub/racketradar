@@ -150,7 +150,9 @@ NOISE = {"tk", "ars", "thruster", "x", "store", "collection", "capsule", "untrun
          "headheavy", "viktor", "axelsen", "lightning", "kurenai", "grayish", "pearl", "racket", "racquet", "badminton"}
 # Different names, same racket. Left side becomes the right side; NAME_FORCE is the name shown on the page.
 ALIASES = {"1000-nanoflare": "1000z-nanoflare"}
-NAME_FORCE = {"1000z-nanoflare": "Nanoflare 1000Z", "100zz-astrox-va": "Astrox 100VA ZZ"}
+NAME_FORCE = {"1000z-nanoflare": "Nanoflare 1000 Z", "100zz-astrox-va": "VA Astrox 100ZZ"}
+# Item id -> the exact name on the brand's official site (checked by hand). Wins over everything else.
+OFFICIAL = {k: v for k, v in json.loads((pathlib.Path(__file__).parent / "official_names.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
 # Some stores use a marketing slide (red circles, text) as photo #1. Use photo number N (0 = first) for these.
 IMAGE_PICK = {"apacs-blizzard-pro-zz": 1}
 def match_key(title, fallback_key):
@@ -316,7 +318,7 @@ def main():
             prev = {}
     prev_items = {}                                  # re-keyed with the current matching rules, so history survives rule changes
     for old in prev.get("items", []):
-        if old.get("cat"):                               # gear keeps its id as is
+        if old.get("cat") or old.get("id") in OFFICIAL:  # gear, and items renamed to the official name, keep their id as is
             prev_items[old["id"]] = old
             continue
         nk = parse_title(old.get("name", ""))[1]
@@ -398,6 +400,9 @@ def main():
         for ck, nm in NAME_FORCE.items():
             if pid.endswith("-" + ck):
                 it["name"] = nm                              # e.g. 1000 and 1000Z are one racket, shown as 1000Z
+    for pid, it in items.items():
+        if pid in OFFICIAL:
+            it["name"] = OFFICIAL[pid]                       # official brand spelling
 
     # price history: one point per run, kept even when the price is flat
     for pid, it in items.items():

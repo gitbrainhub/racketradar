@@ -488,7 +488,9 @@
   function renderResults() {
     if (!loaded) { $('#results').innerHTML = '<p class="empty">' + esc(t(loadError ? 'loadFail' : 'loading')) + '</p>'; return; }
     var q = $('#q').value.trim().toLowerCase(), sort = $('#sort').value;
-    var list = ITEMS.filter(function (it) { return catOf(it) === cat && facetOk(it) && (brand === 'All' || it.brand === brand) && (it.brand + ' ' + brandName(it.brand) + ' ' + it.name + ' ' + localName(it) + ' ' + (it.color || '')).toLowerCase().indexOf(q) >= 0; });
+    var squash = function (s) { return s.replace(/[\s\-_.]+/g, ''); };   // "100 zz" finds "100ZZ"
+    var qs = squash(q);
+    var list = ITEMS.filter(function (it) { return catOf(it) === cat && facetOk(it) && (brand === 'All' || it.brand === brand) && ((it.brand + ' ' + brandName(it.brand) + ' ' + it.name + ' ' + localName(it) + ' ' + (it.color || '')).toLowerCase().indexOf(q) >= 0 || squash((it.brand + ' ' + it.name).toLowerCase()).indexOf(qs) >= 0); });
     function amt(it) { var b = best(it); return b ? b.amount : Infinity; }
     list.sort(function (a, b) {
       if (sort === 'high') return (amt(b) === Infinity ? -1 : amt(b)) - (amt(a) === Infinity ? -1 : amt(a));
