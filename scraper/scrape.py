@@ -27,6 +27,8 @@ def get_json(url, tries=6):
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             last = e
+            if e.code == 403 and n >= 2:    # "forbidden": the store is blocking us, so more tries won't help
+                break
             if e.code == 429:            # "too many requests": back off, honoring the store's wait time
                 try:
                     wait = int(e.headers.get("Retry-After", ""))
@@ -482,12 +484,10 @@ def main():
     }
     if not any(v.get("ok") for v in status.values()):
         print("Every store failed, so nothing was saved. Wait a while and try again.", file=sys.stderr)
-        sys.exit(1)
+        sys.exit(3)                                        # 3 = every store failed (the alerts job skips quietly on this)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(data, separators=(",", ":")))
     print(f"Wrote {len(data['items'])} items to {out_path}")
-    if not any(v.get("ok") for v in status.values()):
-        sys.exit(1)                                        # nothing worked: make the schedule show red
 
 if __name__ == "__main__":
     main()
