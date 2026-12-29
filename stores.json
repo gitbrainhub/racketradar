@@ -4,6 +4,11 @@
     {"key": "yumo",   "name": "Yumo",             "home": "https://yumo.ca",                "currency": "CAD", "fallback_rate": 0.71, "enabled": true},
     {"key": "corner", "name": "Badminton Corner", "home": "https://badmintoncorner.com",    "currency": "USD", "enabled": true},
     {"key": "warehouse", "name": "Badminton Warehouse", "home": "https://www.badmintonwarehouse.com", "currency": "USD", "enabled": true},
-    {"key": "avenue", "name": "Badminton Avenue", "home": "https://www.badmintonavenue.com", "currency": "USD", "enabled": true}
+    {"key": "avenue", "name": "Badminton Avenue", "home": "https://www.badmintonavenue.com", "currency": "USD", "enabled": true},
+    {"key": "direct", "name": "Badminton Direct", "home": "https://badmintondirect.com", "currency": "USD", "tidy": true, "enabled": true},
+    {"key": "nydhi", "name": "NYDHI", "home": "https://nydhi.com", "currency": "USD", "tidy": true, "enabled": true},
+    {"key": "topcricket", "name": "TopCricketStore", "home": "https://topcricketstore.com", "currency": "USD", "tidy": true, "only_type": "^badminton", "enabled": true},
+    {"key": "hundred", "name": "Hundred USA", "home": "https://us.hndrd.co", "currency": "USD", "tidy": true, "enabled": true},
+    {"key": "yonex", "name": "Yonex USA", "home": "https://us.yonex.com", "currency": "USD", "tidy": true, "enabled": true}
   ]
 }

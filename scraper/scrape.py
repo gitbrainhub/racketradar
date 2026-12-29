@@ -10,6 +10,7 @@ Usage:  python3 scraper/scrape.py            (from the project folder)
 import argparse, datetime, json, pathlib, random, re, subprocess, sys, time, unicodedata, urllib.error, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from gear import gear_kind, gear_key, gear_name, gear_offer, facet
+from tidy import tidy
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADERS = {
@@ -63,7 +64,7 @@ NOT_RACKET = re.compile(
     r"storage|displays?|dampeners?|damps?|tapes?|bundles?|stencils?|replacement|kits?|machines?|gift|cards?|"
     r"balls?|pins?|poles?|ropes?|giftbox|anniversary\s+box|watch|wrist|elbow|knee|ankle|enhancer|jersey|polo|parts?|outdoor|sets?)\b", re.I)
 OTHER_SPORT = re.compile(
-    r"\b(pickleball|tennis|squash|padel|paddles?|table[\s-]*tennis|ping[\s-]*pong|blades?|rubbers?|sponges?|"
+    r"\b(pickleball|tennis|squash|padel|cricket|hockey|paddles?|table[\s-]*tennis|ping[\s-]*pong|blades?|rubbers?|sponges?|"
     r"penhold|shakehand|boomstik|ezone|vcore|astrel|percept|discontinued\s+(?:collection|legendary))\b", re.I)   # Yonex tennis lines; a mystery-box listing
 RACKET_WORD = re.compile(r"\b(racket|racquet)s?\b", re.I)
 RACKET_TAG = re.compile(r"^(badminton[\s-]*)?(rackets?|racquets?)$", re.I)
@@ -73,9 +74,10 @@ DENY_VENDORS = {"dhs", "butterfly", "selkirk", "franklin", "onix", "crbn (carbon
                 "stiga", "babolat", "head", "wilson", "prince", "amazfit", "ali", "yumo creative", "yumomo",
                 "sport cap", "staxx", "atc", "asics", "yumo pro shop - racquet sports online store"}
 # store names that appear as the "vendor" and say nothing about the real brand
-STORE_VENDORS = {"joybadminton", "joy", "badminton warehouse", "badminton avenue", "badminton corner", "yumo"}
+STORE_VENDORS = {"joybadminton", "joy", "badminton warehouse", "badminton avenue", "badminton corner", "yumo",
+                 "badmintondirect.com", "badminton direct", "badmintondirect", "nydhi", "topcricketstore"}
 BRAND_ALIASES = {"1yonex": "Yonex", "li ning": "Li-Ning", "lining": "Li-Ning", "li-ning": "Li-Ning",
-                 "fz forza": "Forza", "hndrd": "Hundred", "protech": "Protech",
+                 "fz forza": "Forza", "hndrd": "Hundred", "hundred usa": "Hundred", "yonex usa": "Yonex", "protech": "Protech",
                  "ling-mei": "LingMei", "lingmei": "LingMei", "ling mei": "LingMei", "chao pai": "Chaopai", "chaopai": "Chaopai"}
 KNOWN_BRANDS = ["yonex", "victor", "li-ning", "li ning", "lining", "kawasaki", "carlton", "apacs", "gosen",
                 "mizuno", "forza", "fz forza", "hundred", "kumpoo", "technist", "protech", "lingmei", "qiangli",
@@ -84,7 +86,7 @@ MODEL_LINES = {"astrox": "Yonex", "arcsaber": "Yonex", "nanoflare": "Yonex", "du
                "nanoray": "Yonex", "muscle power": "Yonex", "isometric": "Yonex", "auraspeed": "Victor",
                "thruster": "Victor", "brave sword": "Victor", "jetspeed": "Victor", "meteor": "Victor",
                "drive x": "Victor", "hypernano": "Victor", "ryuga": "Victor", "axforce": "Li-Ning",
-               "bladex": "Li-Ning", "windstorm": "Li-Ning", "tectonic": "Li-Ning", "halbertec": "Li-Ning"}
+               "bladex": "Li-Ning", "windstorm": "Li-Ning", "tectonic": "Li-Ning", "halbertec": "Li-Ning", "exbolt": "Yonex", "aerobite": "Yonex", "aerosensa": "Yonex"}
 
 def resolve_brand(p):
     vendor = (p.get("vendor") or "").strip()
@@ -314,9 +316,11 @@ def add_gear(p, k, rate, items, gcount):
     if not it.get("facet"):
         it["facet"] = facet(kind, title, offer.get("n"))
     src, area = image_url(p)
+    if p.get("_tidy") and it.get("image"):
+        src = ""                                    # keep the photo we already show
     if src and area >= it.get("_imgarea", 0) and (area > it.get("_imgarea", 0) or not it.get("image")):
         it["image"], it["_imgarea"] = src, area
-    if len(name) < len(it["name"]):
+    if len(name) < len(it["name"]) and not p.get("_tidy"):
         it["name"] = name
     cur = it["prices"].get(k)
     if cur is None or (offer["stock"], -offer.get("each", offer["now"])) > (cur["stock"], -cur.get("each", cur["now"])):
@@ -377,6 +381,8 @@ def main():
         try:
             rate = usd_rate(s.get("currency", "USD"), s.get("fallback_rate"))
             products = fetch_products(s["home"])
+            if s.get("tidy"):
+                products = [q for q in (tidy(p, s.get("only_type")) for p in products) if q]
         except Exception as e:
             print(f"[{k}] FAILED: {e}. Keeping last known prices.", file=sys.stderr)
             status[k] = {"ok": False, "error": str(e)[:120]}
@@ -407,9 +413,11 @@ def main():
             pid = slug(brand) + "-" + key
             it = items.setdefault(pid, {"id": pid, "brand": brand, "name": name, "color": color, "prices": {}, "history": {}, **specs(p)})
             src, area = image_url(p, IMAGE_PICK.get(pid, 0))
+            if p.get("_tidy") and it.get("image"):
+                src = ""                                    # keep the photo we already show
             if src and area >= it.get("_imgarea", 0) and (area > it.get("_imgarea", 0) or not it.get("image")):
                 it["image"], it["_imgarea"] = src, area      # keep the sharpest photo found across stores
-            if len(name) < len(it["name"]):
+            if len(name) < len(it["name"]) and not p.get("_tidy"):
                 it["name"] = name                           # shortest spelling reads cleanest
             for f, v in specs(p).items():                  # fill gaps from other stores
                 if f == "weights":

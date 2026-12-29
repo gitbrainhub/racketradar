@@ -13,6 +13,11 @@
     corner:    { us: function ()  { return { v: 10, sure: 0 }; }, ca: null },
     warehouse: { us: function ()  { return { v: 0, sure: 1 }; }, ca: null },
     avenue:    { us: function (p) { return p >= 150 ? { v: 0, sure: 1 } : { v: 15, sure: 0 }; }, ca: function () { return { v: 35, sure: 1 }; } },
+    direct:    { us: function (p) { return p >= 150 ? { v: 0, sure: 1 } : { v: 10, sure: 0 }; }, ca: null },
+    nydhi:     { us: function (p) { return p >= 150 ? { v: 0, sure: 1 } : { v: 10, sure: 0 }; }, ca: null },
+    topcricket: { us: function (p, cat) { return cat === 'shuttle' ? { v: 7, sure: 1 } : { v: p >= 100 ? 0 : (cat === 'shoes' ? 8 : 6.3), sure: 1 }; }, ca: null },
+    hundred:   { us: function (p) { return { v: p > 75 ? 0 : 10, sure: 1 }; }, ca: null },
+    yonex:     { us: function (p) { return p > 99 ? { v: 0, sure: 1 } : { v: 10, sure: 0 }; }, ca: null },
     yumo:      { fromCA: true }   // Canadian dollars: US free over C$350, C$15 over C$250, else C$35. Canada free over C$200, else C$24.
   };
 
@@ -137,7 +142,7 @@
         tax = (p + ship) * taxRate();
       }
     } else if (prefs.country === 'US') {
-      var s = r.us ? r.us(p) : { v: 10, sure: 0 };
+      var s = r.us ? r.us(p, it.cat) : { v: 10, sure: 0 };
       ship = s.v; sure = s.sure; tax = (p + ship) * taxRate();
     } else {
       if (!r.ca) return { unknown: true };

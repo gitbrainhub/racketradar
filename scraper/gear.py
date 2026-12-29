@@ -6,7 +6,7 @@ strings are compared per unit (per grip, per tube of 12, per set) so packs line 
 """
 import re
 
-OTHER_SPORT = re.compile(r"\b(pickleball|squash|padel|table[\s-]*tennis|ping[\s-]*pong|golf|volleyball|running|jog|walking|training shoe|sandals?|slides?|slippers?)\b", re.I)
+OTHER_SPORT = re.compile(r"\b(pickleball|squash|padel|cricket|hockey|table[\s-]*tennis|ping[\s-]*pong|golf|volleyball|running|jog|walking|training shoe|sandals?|slides?|slippers?)\b", re.I)
 TENNIS = re.compile(r"\btennis\b", re.I)
 JUNK = re.compile(r"\b(install|apply|remove|service|stringing|machine|type|cover|covers|case|pouch|powder|launcher|holder|humidifier|clip|keychain|"
                   r"cleaner|laces?|insoles?|socks?|cap|combo|gift|sample|free|off\)|email to order|deposit|charge|add[\s-]*on)\b", re.I)
