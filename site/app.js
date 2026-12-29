@@ -2,7 +2,7 @@
   'use strict';
 
   /* ---------- settings you may want to tweak ---------- */
-  var TARIFF_RATE = 0.15;       // rough guess for US tariffs on Yumo (Canada) orders. The real amount shows at Yumo's checkout.
+  var TARIFF_RATE = 0.2;        // only used when an item has no customs rate of its own (see scraper/duty.py)
   var FREE_LIMIT = 3;
   var PAGE = 24;
 
@@ -127,7 +127,9 @@
   }
   function regionTable() { return prefs.country === 'CA' ? CA : US; }
   function taxRate() { var r = regionTable()[prefs.region]; return r ? r[1] / 100 : 0; }
-  function totalsOn() { return !!prefs.region && regionTable()[prefs.region] && !(prefs.country === 'US' && (prefs.region === 'AK' || prefs.region === 'HI')); }
+  function hasRegion() { return !!(prefs.region && regionTable()[prefs.region]); }
+  // totals always show (tax is added once a state is picked), except Alaska and Hawaii
+  function totalsOn() { return !(prefs.country === 'US' && (prefs.region === 'AK' || prefs.region === 'HI')); }
 
   /* what one racket really costs you: { total, parts: [[label, usd]], sure, note } or null if unknown */
   function totalFor(it, key) {
@@ -136,7 +138,9 @@
     if (r.fromCA) {
       if (prefs.country === 'US') {
         ship = (cad >= 350 ? 0 : (cad >= 250 ? 15 : 35)) * FX;
-        tariff = p * TARIFF_RATE; sure = 0;
+        tariff = p * (o.duty == null ? TARIFF_RATE : o.duty);
+        tax = (p + ship) * taxRate();
+        sure = 0;
       } else {
         ship = (cad >= 200 ? 0 : 24) * FX;
         tax = (p + ship) * taxRate();
@@ -432,6 +436,7 @@
       var bits = [];
       bits.push(tt.ship === 0 ? t('freeShip') : '+' + money(tt.ship) + ' ' + t('ship'));
       if (tt.tax > 0) bits.push('+' + money(tt.tax) + ' ' + t('tax'));
+      if (!hasRegion()) bits.push(t('noTax'));
       if (tt.tariff > 0) bits.push('+' + money(tt.tariff) + ' ' + t('tariff'));
       brk = '<div class="brk"><strong>' + esc(t('total', { t: money(tt.total) })) + '</strong> · ' + esc(bits.join(' · ')) + (tt.sure ? '' : ' · ' + esc(t('est'))) + (tt.note ? ' · ' + esc(t(tt.note)) : '') + '</div>';
     }
@@ -568,7 +573,7 @@
     $('#premium-switch').setAttribute('aria-checked', String(premium)); $('#premium-switch').hidden = LIVE && !DEV;
     var hint = $('#totals-hint');
     if (prefs.country === 'US' && (prefs.region === 'AK' || prefs.region === 'HI')) { hint.hidden = false; hint.textContent = t('hintAKHI'); }
-    else if (!totalsOn()) { hint.hidden = false; hint.textContent = t('hint', { r: (prefs.country === 'CA' ? t('regionCA') : t('region')).toLowerCase() }); }
+    else if (!hasRegion()) { hint.hidden = false; hint.textContent = t('hint', { r: (prefs.country === 'CA' ? t('regionCA') : t('region')).toLowerCase() }); }
     else hint.hidden = true;
     var d = updatedISO ? new Date(updatedISO).toLocaleDateString(prefs.lang === 'zh' ? 'zh-CN' : prefs.lang, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
     var names = Object.keys(STORES).filter(function (k) { return STORES[k].ok !== false; }).map(function (k) { return STORES[k].name; });

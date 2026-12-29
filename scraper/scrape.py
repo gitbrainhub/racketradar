@@ -11,6 +11,7 @@ import argparse, datetime, json, pathlib, random, re, subprocess, sys, time, uni
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from gear import gear_kind, gear_key, gear_name, gear_offer, facet
 from tidy import tidy
+from duty import duty
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADERS = {
@@ -297,7 +298,7 @@ def usd_rate(currency, fallback):
 # ---------- shoes, bags, grips, shuttles, strings ----------
 GEAR_COLORS = COLORS | {"multi", "multicolor", "multicolour", "assorted", "random", "rainbow", "camo", "charcoal", "ivory", "khaki",
                         "olive", "copper", "champagne", "graphite", "titanium", "fuchsia", "magenta", "tangerine", "lilac", "sand"}
-def add_gear(p, k, rate, items, gcount):
+def add_gear(p, k, rate, items, gcount, customs=False):
     kind = gear_kind(p)
     if not kind:
         return False
@@ -312,6 +313,8 @@ def add_gear(p, k, rate, items, gcount):
     offer = gear_offer(kind, p, rate)
     if not offer:
         return False
+    if customs:
+        offer["duty"] = duty(p, kind)
     pid = kind + "-" + slug(brand) + "-" + key
     name = gear_name(title, bw, GEAR_COLORS) or key
     it = items.setdefault(pid, {"id": pid, "cat": kind, "brand": brand, "name": name, "color": "", "facet": "", "prices": {}, "history": {}})
@@ -399,7 +402,7 @@ def main():
         gcount = {}
         for p in products:
             if not is_racket(p):
-                if add_gear(p, k, rate, items, gcount):
+                if add_gear(p, k, rate, items, gcount, s.get("customs")):
                     pass
                 continue
             name, key, color = parse_title(p.get("title", ""))
@@ -409,6 +412,8 @@ def main():
             offer = best_variant(p, rate)
             if not offer:
                 continue
+            if s.get("customs"):
+                offer["duty"] = duty(p)
             brand = resolve_brand(p)
             if brand == "Other":
                 continue                                   # cannot tell what it is: skip rather than show junk
