@@ -1,4 +1,7 @@
 {
+ "victor-box-doraemon-gift": "x Doraemon Racket Gift Box",
+ "victor-ball-box-dragon-gb-gift-goku-z": "x Dragon Ball Z Thruster Goku Gift Box",
+ "victor-ball-dragon-shenron-z": "x Dragon Ball Z Thruster Shenron",
  "_about": "Item id -> name exactly as the brand's official site writes it (same words and spacing; ALL-CAPS turned into normal capitals). Checked Dec 2026 against us.yonex.com, yonex.co.uk, ca.victorsport.com, fz-forza.com, us.hndrd.co, karakal.com, rslbadminton.com.",
  "bag-victor-2.0-a-backpack-br5081-collection-hyq": "Backpack BR5081HYQ A",
  "bag-victor-2.0-a-br5681-collection-hyq-rectangular": "Rectangular Racket Bag BR5681HYQ A",
@@ -733,6 +736,9 @@
   "bag-sh-bag2367-cooler": "Yonex"
  },
  "_merge": {
+  "victor-doraemon-giftbox": "victor-box-doraemon-gift",
+  "victor-box-doraemon-drm-dx-gb-gift": "victor-box-doraemon-gift",
+  "victor-ball-box-dragon-gift-z": "victor-ball-box-dragon-gb-gift-goku-z",
   "bag-victor-ar-backpack-br5833-long": "bag-victor-ar-backpack-br5833",
   "bag-victor-charms-doraemon-fa-pg6014": "bag-victor-charm-doraemon-fa-pg6014",
   "bag-yonex-02612-backpack-expert": "bag-yonex-ba02612-backpack-expert",

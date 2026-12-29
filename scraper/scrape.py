@@ -218,7 +218,9 @@ def is_racket(p):
     vendor = (p.get("vendor") or "").strip().lower()
     tags = p.get("tags", [])
     tags = tags if isinstance(tags, list) else [t.strip() for t in str(tags).split(",")]
-    text = title + " " + ptype
+    text = re.sub(r"\bdragon\s*ball\b", " ", title + " " + ptype, flags=re.I)      # the anime, not a ball
+    if RACKET_TAG.match(ptype.strip()):
+        text = re.sub(r"\b(racket|racquet)\s+gift\s*box\b", r"\1", text, flags=re.I)   # a real racket sold in a gift box
     if vendor in DENY_VENDORS or NOT_RACKET.search(text) or OTHER_SPORT.search(text):
         return False
     # real evidence only: the product type, the title, or an exact "rackets" tag.
