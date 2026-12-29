@@ -69,7 +69,7 @@
   /* ---------- state ---------- */
   var MOVED = {}, STORES = {}, ITEMS = [], FX = 0.71, loaded = false, updatedISO = '';
   var prefs = loadPrefs();
-  var openHist = {}, lockId = '';
+  var openHist = {}, openStores = {}, lockId = '';
   var premium = false, brand = 'All', shown = PAGE, limitId = '', limitMsgKey = '', targets = {}, fullNote = false, WATCH_MAX = Math.max(1, (window.RR_CFG && window.RR_CFG.watchMax) | 0 || 25);
   var CFG = window.RR_CFG || null, LIVE = !!(CFG && CFG.supabaseUrl && window.supabase), DEV = false, paid = false;
   try { if (/[?&]dev\b/.test(location.search)) localStorage.setItem('rr-dev', '1'); if (/[?&]nodev\b/.test(location.search)) localStorage.removeItem('rr-dev'); DEV = localStorage.getItem('rr-dev') === '1'; } catch (e) {}
@@ -437,16 +437,45 @@
     }
     return '<li' + (isBest ? ' class="best"' : '') + '><a class="row-link" href="' + esc(storeUrl(it, k)) + '" target="_blank" rel="noopener" aria-label="' + esc(s.name) + '"></a><span class="store">' + esc(s.name) + badges + '</span>' + cell + unitRow + brk + '</li>';
   }
+  /* stores for one card: cheapest first (by total when totals are on), then no known total, then not buyable */
+  var TOP = 3;
+  function storeOrder(it, on) {
+    var info = {};
+    var keys = Object.keys(STORES).filter(function (k) { return it.prices[k]; });
+    keys.forEach(function (k) {
+      var p = it.prices[k];
+      var n = perUnit(it) ? (p.n || 1) : 1;
+      var tt = on ? totalFor(it, k) : null;
+      var known = !on || (tt && !tt.unknown);
+      var group = !p.stock || !sizeOk(it, k) ? 2 : (known ? 0 : 1);
+      info[k] = { group: group, cost: (on && known ? tt.total : p.now) / n };
+    });
+    return keys.sort(function (a, b) {
+      return (info[a].group - info[b].group) || (info[a].cost - info[b].cost);
+    });
+  }
+  function storesHtml(it, b, on) {
+    var rows = storeOrder(it, on).map(function (k) { return rowHtml(it, k, b, on); });
+    var html = '<ul class="prices">' + rows.slice(0, TOP).join('') + '</ul>';
+    var extra = rows.length - TOP;
+    if (extra <= 0) return html;
+    var open = !!openStores[it.id];
+    return '<div>' + html +
+      '<ul class="prices rest"' + (open ? '' : ' hidden') + '>' + rows.slice(TOP).join('') + '</ul>' +
+      '<button class="more-stores" type="button" data-action="stores" data-id="' + esc(it.id) + '" data-n="' + extra + '" aria-expanded="' + open + '">' + storesLabel(open, extra) + '</button></div>';
+  }
+  function storesLabel(open, n) {
+    return '<span>' + esc(open ? t('lessStores') : t('moreStores', { n: n })) + '</span><span class="chev" aria-hidden="true"></span>';
+  }
   function cardHtml(it) {
     var b = best(it), on = totalsOn(), watched = watch.indexOf(it.id) >= 0;
-    var rows = Object.keys(STORES).map(function (k) { return rowHtml(it, k, b, on); }).join('');
     var buy = b ? '<a class="btn small" href="' + esc(storeUrl(it, b.key)) + '" target="_blank" rel="noopener" title="' + esc(STORES[b.key].name) + '">' + esc(t('view')) + '</a>' : '';
     return '<article class="card"' + ' data-card="' + esc(it.id) + '"' + '>' + thumbHtml(it) + '<div class="card-top"><div><span class="brand">' + esc(brandName(it.brand)) + '</span><h3>' + esc(localName(it)) + '</h3><p class="color">' + esc((localName(it) !== it.name ? it.brand + ' ' + it.name + (it.color ? ' · ' : '') : '') + (it.color || '')) + '</p></div>' +
       '<button class="btn small ghost" type="button" data-action="watch" data-id="' + esc(it.id) + '" aria-pressed="' + watched + '">' + esc(watched ? t('watchingBtn') : t('watch')) + (premium ? '' : ' 🔒') + '</button></div>' +
       (catOf(it) !== 'racket' ? gearSpecs(it) : '<div class="specs">' + ((it.weights && it.weights.length ? it.weights : (it.weight ? [it.weight] : [])).map(function (w) { return '<span class="spec" title="' + esc(w === '4U' ? tipFor('4U') : '') + '">' + esc(w) + '</span>'; }).join('')) +
       (it.balance ? '<span class="spec" title="' + esc(tipFor(it.balance)) + '">' + esc(BAL[it.balance.toLowerCase()] ? t(BAL[it.balance.toLowerCase()]) : it.balance) + '</span>' : '') +
       (it.grade ? '<span class="spec">' + esc(GRD[it.grade.toLowerCase()] ? t(GRD[it.grade.toLowerCase()]) : it.grade) + '</span>' : '') + '</div>') +
-      '<ul class="prices">' + rows + '</ul><div class="card-foot">' + buy +
+      storesHtml(it, b, on) + '<div class="card-foot">' + buy +
       '<button class="btn small ghost" type="button" data-action="hist" data-id="' + esc(it.id) + '" aria-expanded="' + (premium && !!openHist[it.id]) + '">' + esc(premium && openHist[it.id] ? t('histHide') : t('histBtn')) + (premium ? '' : ' 🔒') + '</button></div>' +
       (premium && openHist[it.id] ? histBlock(it) : '') +
       (lockId === it.id && !premium ? '<p class="inline-note" role="status">' + esc(t('histLock')) + ' <button class="link-btn" type="button" data-action="premium-on">' + esc(t(LIVE ? 'upgradeBtn' : 'previewSw')) + '</button></p>' : '') +
@@ -623,6 +652,13 @@
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-action]'); if (!el) return;
     var a = el.getAttribute('data-action'), id = el.getAttribute('data-id');
+    if (a === 'stores') {
+      var op2 = openStores[id] = !openStores[id];
+      el.previousElementSibling.hidden = !op2;
+      el.setAttribute('aria-expanded', String(op2));
+      el.innerHTML = storesLabel(op2, el.getAttribute('data-n'));
+      return;
+    }
     if (a === 'histstore') { var hs = el.parentNode; var op = hs.classList.toggle('open'); el.setAttribute('aria-expanded', String(op)); scrollCharts(); return; }
     if (a === 'hist') { if (premium) openHist[id] = !openHist[id]; else lockId = lockId === id ? '' : id; renderResults(); scrollCharts(); var hb = document.querySelector('[data-action="hist"][data-id="' + id + '"]'); if (hb) hb.focus(); return; }
     if (a === 'zoom') { var z = byId(id); if (z) { var lb = $('#lightbox'); $('#lb-img').src = imgUrl(z.image, 1000); $('#lb-img').alt = localName(z); $('#lb-cap').textContent = brandName(z.brand) + ' ' + localName(z); lb.hidden = false; } }

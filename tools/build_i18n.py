@@ -11,6 +11,7 @@ from opencc import OpenCC
 OUT = pathlib.Path(__file__).resolve().parent.parent / "site" / "i18n.js"
 
 EN = {
+ "moreStores": "See more stores ({n})", "lessStores": "See fewer stores",
  "tagline": "Badminton racket prices across stores, checked for you.",
  "free": "Free plan", "preview": "Premium preview", "previewSw": "Preview premium", "upgradeBtn": "Upgrade to Premium",
  "watchlist": "Your watchlist", "spamNote": "The first alert may land in spam. If it does, open it and tap Not spam.", "limitFree": "Free plan watches 1 racket. Upgrade to watch up to {n}.", "alertsOnFree": "Daily email alert", "alertsSignIn": "Sign in to get email alerts", "limitFull": "Your watchlist is full ({n} items). Remove one to add another.", "slots": "{n} of {m} slots", "watching": "{n} watching",
@@ -38,6 +39,7 @@ EN = {
 }
 
 ZH = {
+ "moreStores": "查看更多商店（{n}）", "lessStores": "收起商店",
  "tagline": "多家商店的羽毛球拍价格，替你盯着。",
  "free": "免费版", "preview": "高级版预览", "previewSw": "预览高级版", "upgradeBtn": "升级到高级版",
  "watchlist": "我的关注", "alertsOnFree": "每日邮件提醒", "alertsSignIn": "登录后可收到邮件提醒", "limitFree": "免费版可关注 1 支球拍。升级后最多可关注 {n} 支。", "spamNote": "第一封提醒可能会进入垃圾邮件。若如此，请打开它并点“不是垃圾邮件”。", "limitFull": "关注列表已满（{n} 项）。先移除一项再添加。", "slots": "已用 {n}/{m} 个名额", "watching": "关注 {n} 支",
@@ -65,6 +67,7 @@ ZH = {
 }
 
 HI = {
+ "moreStores": "और दुकानें देखें ({n})", "lessStores": "कम दुकानें देखें",
  "tagline": "कई दुकानों में बैडमिंटन रैकेट की कीमतें, आपके लिए जाँची हुई।",
  "free": "मुफ़्त प्लान", "preview": "प्रीमियम प्रीव्यू", "previewSw": "प्रीमियम देखें", "upgradeBtn": "प्रीमियम में अपग्रेड करें",
  "watchlist": "आपकी वॉचलिस्ट", "alertsOnFree": "रोज़ाना ईमेल अलर्ट", "alertsSignIn": "ईमेल अलर्ट पाने के लिए साइन इन करें", "limitFree": "फ़्री प्लान में 1 रैकेट पर नज़र रख सकते हैं। {n} तक के लिए अपग्रेड करें।", "spamNote": "पहला अलर्ट स्पैम में जा सकता है। ऐसा हो तो उसे खोलकर 'स्पैम नहीं है' दबाएँ।", "limitFull": "आपकी वॉचलिस्ट भर गई है ({n} आइटम)। नया जोड़ने के लिए एक हटाएँ।", "slots": "{m} में से {n} स्लॉट", "watching": "{n} पर नज़र",
@@ -92,6 +95,7 @@ HI = {
 }
 
 ES = {
+ "moreStores": "Ver más tiendas ({n})", "lessStores": "Ver menos tiendas",
  "tagline": "Precios de raquetas de bádminton en varias tiendas, revisados por ti.",
  "free": "Plan gratis", "preview": "Vista previa premium", "previewSw": "Ver premium", "upgradeBtn": "Mejorar a premium",
  "watchlist": "Tu lista de seguimiento", "alertsOnFree": "Alerta diaria por correo", "alertsSignIn": "Inicia sesión para recibir alertas por correo", "limitFree": "El plan gratuito sigue 1 raqueta. Mejora para seguir hasta {n}.", "spamNote": "La primera alerta puede llegar a spam. Si pasa, ábrela y pulsa «No es spam».", "limitFull": "Tu lista de seguimiento está llena ({n} artículos). Quita uno para añadir otro.", "slots": "{n} de {m} espacios", "watching": "Siguiendo {n}",
@@ -119,6 +123,7 @@ ES = {
 }
 
 FR = {
+ "moreStores": "Voir plus de boutiques ({n})", "lessStores": "Voir moins de boutiques",
  "tagline": "Les prix des raquettes de badminton dans plusieurs boutiques, surveillés pour vous.",
  "free": "Offre gratuite", "preview": "Aperçu premium", "previewSw": "Voir le premium", "upgradeBtn": "Passer au premium",
  "watchlist": "Votre liste de suivi", "alertsOnFree": "Alerte e-mail quotidienne", "alertsSignIn": "Connectez-vous pour recevoir des alertes e-mail", "limitFree": "Le plan gratuit suit 1 raquette. Passez au premium pour en suivre jusqu'à {n}.", "spamNote": "La première alerte peut arriver dans les spams. Si c'est le cas, ouvrez-la et appuyez sur « Pas du spam ».", "limitFull": "Votre liste de suivi est pleine ({n} articles). Retirez-en un pour en ajouter un autre.", "slots": "{n} sur {m} places", "watching": "{n} suivies",
@@ -146,6 +151,7 @@ FR = {
 }
 
 ID = {
+ "moreStores": "Lihat toko lainnya ({n})", "lessStores": "Tampilkan lebih sedikit toko",
  "tagline": "Harga raket bulu tangkis di berbagai toko, dipantau untukmu.",
  "free": "Paket gratis", "preview": "Pratinjau premium", "previewSw": "Lihat premium", "upgradeBtn": "Tingkatkan ke premium",
  "watchlist": "Daftar pantauan", "alertsOnFree": "Peringatan email harian", "alertsSignIn": "Masuk untuk mendapat peringatan email", "limitFree": "Paket gratis memantau 1 raket. Tingkatkan untuk memantau hingga {n}.", "spamNote": "Peringatan pertama mungkin masuk ke spam. Jika begitu, buka dan ketuk Bukan spam.", "limitFull": "Daftar pantauan penuh ({n} item). Hapus satu untuk menambah yang lain.", "slots": "{n} dari {m} slot", "watching": "{n} dipantau",
@@ -173,6 +179,7 @@ ID = {
 }
 
 MS = {
+ "moreStores": "Lihat lagi kedai ({n})", "lessStores": "Tunjukkan kurang kedai",
  "tagline": "Harga raket badminton di pelbagai kedai, dipantau untuk anda.",
  "free": "Pelan percuma", "preview": "Pratonton premium", "previewSw": "Lihat premium", "upgradeBtn": "Tingkatkan ke premium",
  "watchlist": "Senarai pantauan", "alertsOnFree": "Amaran e-mel harian", "alertsSignIn": "Log masuk untuk mendapat amaran e-mel", "limitFree": "Pelan percuma memantau 1 raket. Naik taraf untuk memantau sehingga {n}.", "spamNote": "Amaran pertama mungkin masuk ke spam. Jika begitu, buka dan tekan Bukan spam.", "limitFull": "Senarai pantauan penuh ({n} item). Buang satu untuk menambah yang lain.", "slots": "{n} daripada {m} slot", "watching": "{n} dipantau",
@@ -200,6 +207,7 @@ MS = {
 }
 
 JA = {
+ "moreStores": "他のショップを見る（{n}）", "lessStores": "ショップを閉じる",
  "tagline": "バドミントンラケットの価格を、複数のショップでまとめてチェック。",
  "free": "無料プラン", "preview": "プレミアム体験", "previewSw": "プレミアムを試す", "upgradeBtn": "プレミアムにアップグレード",
  "watchlist": "ウォッチリスト", "alertsOnFree": "毎日のメール通知", "alertsSignIn": "メール通知を受け取るにはログインしてください", "limitFree": "無料プランでは1本のラケットを登録できます。アップグレードすると最大{n}本まで登録できます。", "spamNote": "最初の通知は迷惑メールに入ることがあります。その場合は開いて「迷惑メールではない」を押してください。", "limitFull": "ウォッチリストがいっぱいです（{n}件）。1つ削除してから追加してください。", "slots": "{m}枠中{n}枠", "watching": "{n}件ウォッチ中",
@@ -227,6 +235,7 @@ JA = {
 }
 
 KO = {
+ "moreStores": "쇼핑몰 더 보기 ({n})", "lessStores": "쇼핑몰 접기",
  "tagline": "여러 쇼핑몰의 배드민턴 라켓 가격을 대신 확인해 드려요.",
  "free": "무료 플랜", "preview": "프리미엄 미리보기", "previewSw": "프리미엄 미리보기", "upgradeBtn": "프리미엄으로 업그레이드",
  "watchlist": "내 관심 목록", "alertsOnFree": "매일 이메일 알림", "alertsSignIn": "이메일 알림을 받으려면 로그인하세요", "limitFree": "무료 플랜은 라켓 1개를 관심 목록에 담을 수 있어요. 업그레이드하면 최대 {n}개까지 가능해요.", "spamNote": "첫 알림은 스팸함으로 갈 수 있어요. 그럴 땐 메일을 열고 '스팸 아님'을 누르세요.", "limitFull": "관심 목록이 가득 찼습니다({n}개). 하나를 삭제한 뒤 추가하세요.", "slots": "{m}칸 중 {n}칸 사용", "watching": "{n}개 관심 중",
@@ -254,6 +263,7 @@ KO = {
 }
 
 DA = {
+ "moreStores": "Se flere butikker ({n})", "lessStores": "Se færre butikker",
  "tagline": "Priser på badmintonketsjere i flere butikker, tjekket for dig.",
  "free": "Gratis plan", "preview": "Premium-forhåndsvisning", "previewSw": "Prøv premium", "upgradeBtn": "Opgrader til premium",
  "watchlist": "Din overvågningsliste", "alertsOnFree": "Daglig e-mailadvarsel", "alertsSignIn": "Log ind for at få e-mailadvarsler", "limitFree": "Gratis-abonnementet følger 1 ketsjer. Opgrader for at følge op til {n}.", "spamNote": "Den første advarsel kan havne i spam. Hvis den gør, så åbn den og tryk på Ikke spam.", "limitFull": "Din overvågningsliste er fuld ({n} varer). Fjern én for at tilføje en anden.", "slots": "{n} af {m} pladser", "watching": "Overvåger {n}",
@@ -281,6 +291,7 @@ DA = {
 }
 
 TH = {
+ "moreStores": "ดูร้านเพิ่มเติม ({n})", "lessStores": "แสดงร้านน้อยลง",
  "tagline": "ราคาไม้แบดมินตันจากหลายร้าน ตรวจให้คุณแล้ว",
  "free": "แผนฟรี", "preview": "ตัวอย่างพรีเมียม", "previewSw": "ลองพรีเมียม", "upgradeBtn": "อัปเกรดเป็นพรีเมียม",
  "watchlist": "รายการติดตามของคุณ", "alertsOnFree": "แจ้งเตือนทางอีเมลรายวัน", "alertsSignIn": "เข้าสู่ระบบเพื่อรับการแจ้งเตือนทางอีเมล", "limitFree": "แผนฟรีติดตามไม้ได้ 1 ไม้ อัปเกรดเพื่อติดตามได้สูงสุด {n} ไม้", "spamNote": "การแจ้งเตือนครั้งแรกอาจเข้าไปอยู่ในสแปม หากเป็นเช่นนั้น ให้เปิดอีเมลแล้วแตะ ไม่ใช่สแปม", "limitFull": "รายการติดตามเต็มแล้ว ({n} รายการ) ลบหนึ่งรายการก่อนเพิ่มใหม่", "slots": "{n} จาก {m} ช่อง", "watching": "ติดตาม {n} รายการ",

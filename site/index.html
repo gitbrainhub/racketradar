@@ -191,6 +191,12 @@ body.dragging .watch { box-shadow: 0 0 0 2px var(--court); border-radius: 12px; 
 .prices { border-top: 1px solid var(--line); }
 .prices li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .prices li.best { background: var(--surface-2); margin-inline: -8px; padding-inline: 8px; border-radius: 6px; border-bottom-color: transparent; }
+.prices.rest { border-top: 0; }
+.prices.rest[hidden] { display: none; }
+.more-stores { display: flex; align-items: center; justify-content: flex-end; gap: 8px; width: 100%; min-height: 40px; padding: 8px 0 0; border: 0; background: none; color: var(--court); font: 500 14px var(--font-body); cursor: pointer; }
+.more-stores:hover span:first-child { text-decoration: underline; }
+.chev { width: 8px; height: 8px; margin: -4px 3px 0 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.more-stores[aria-expanded="true"] .chev { transform: rotate(225deg); margin-top: 4px; }
 .store { min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-weight: 500; }
 .sample { font: 400 11px var(--font-mono); color: var(--ink-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; cursor: help; }
 .low { font: 500 11px var(--font-mono); background: var(--court); color: var(--court-ink); border-radius: 4px; padding: 2px 6px; text-transform: uppercase; letter-spacing: .04em; }
